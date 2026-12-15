@@ -1,0 +1,3011 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Integrasi Dokumen Stuffing — PT Marindo Jaya Maros</title>
+    <!-- Favicon Logo Resmi PT Marindo Jaya Maros -->
+    <link id="dynamic-favicon" rel="icon" type="image/png" href="https://marindojayamaros.com/LOGO%20MARINDO.png">
+    <link id="dynamic-shortcut-favicon" rel="shortcut icon" type="image/png" href="https://marindojayamaros.com/LOGO%20MARINDO.png">
+    <link rel="apple-touch-icon" href="https://marindojayamaros.com/LOGO%20MARINDO.png">
+    <script>
+      (function () {
+        var img = new Image();
+        img.onerror = function () {
+          var fallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='24' fill='%230a182b'/%3E%3Cpath d='M26 52 C42 34, 72 34, 92 48 C76 54, 52 54, 34 62 L22 68 L27 56 L20 46 Z' fill='%23ffffff'/%3E%3Cpath d='M22 76 Q38 68, 54 76 T86 76 T98 74' fill='none' stroke='%2338bdf8' stroke-width='6' stroke-linecap='round'/%3E%3Ctext x='60' y='103' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='800' font-size='15'%3EMJM%3C/text%3E%3C/svg%3E";
+          ['dynamic-favicon', 'dynamic-shortcut-favicon'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) { el.type = 'image/svg+xml'; el.href = fallback; }
+          });
+        };
+        img.src = 'https://marindojayamaros.com/LOGO%20MARINDO.png';
+      })();
+    </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @media screen { html, body { max-width: 100%; overflow-x: clip; } }
+    body, .doc-font {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .a4-sheet {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 794px;
+      min-height: 330mm;
+      background: #ffffff;
+      color: #111827;
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.18);
+      border: 1px solid #e2e8f0;
+      padding: 36px 44px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
+    }
+    @media (max-width: 640px) {
+      .a4-sheet {
+        padding: 20px 16px;
+        min-height: auto;
+      }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .ui-fade-in { animation: uiFadeIn 0.18s ease-out; }
+    @keyframes uiFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    #view-editor input[type="text"],
+    #view-editor input[type="number"],
+    #view-editor input[type="date"],
+    #view-editor select,
+    #view-editor textarea {
+      background-color: #f8fafc;
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #view-editor input[type="text"]:focus,
+    #view-editor input[type="number"]:focus,
+    #view-editor input[type="date"]:focus,
+    #view-editor select:focus,
+    #view-editor textarea:focus {
+      background-color: #ffffff;
+    }
+    @media print {
+      @page {
+        size: 215mm 330mm;
+        margin: 0 10mm 0 10mm;
+      }
+      html, body {
+        display: block !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-container {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        background: #ffffff !important;
+      }
+      .a4-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        min-height: 325mm !important;
+        padding: 8mm 4mm 3mm 4mm !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        box-sizing: border-box !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .stuffing-print-footer-bar {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        margin-top: auto !important;
+        padding-top: 4px !important;
+        padding-bottom: 0 !important;
+      }
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+  <script>
+    (function enforceLoginSession() {
+      try {
+        var hasCookie = /(?:^|;\s*)mjm_portal_auth=1(?:;|$)/.test(document.cookie || ''); if (sessionStorage.getItem('mjm_auth_session_active_v1') !== '1' && !hasCookie) {
+          window.location.replace('https://portal.marindojayamaros.com/?target=stuffing');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex antialiased overflow-x-hidden">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="no-print fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden"></div>
+
+  <!-- Left Dark Navy Sidebar (Referensi EMKL System) -->
+  <aside id="appSidebar" class="no-print fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-sky-700 via-sky-800 to-cyan-900 text-white flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-all duration-200 ease-out shadow-lg">
+    <!-- Brand -->
+    <div class="px-4 py-4 flex items-center justify-between border-b border-white/10">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-white p-1 border border-white/30 flex items-center justify-center shrink-0 shadow-xs overflow-hidden">
+          <img id="sidebarCompanyLogo" data-company-logo="https://marindojayamaros.com/LOGO%20MARINDO.png" alt="Logo PT Marindo Jaya Maros" class="hidden w-full h-full object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+          <svg viewBox="0 0 64 40" class="w-6 h-4" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 22C18 11 33 10 47 16L56 11L53 20L57 27L46 23C34 27 20 26 10 22Z" fill="#0369A1"/>
+            <path d="M6 31C18 25 32 34 48 27C52 25 56 26 59 28" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <p class="text-xs font-bold tracking-wide text-white">MARINDO JAYA</p>
+          <p class="text-[10px] text-sky-300 font-medium">Stuffing System</p>
+        </div>
+      </div>
+      <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/15 transition cursor-pointer" title="Tutup Menu" aria-label="Tutup Menu">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- User Profile Card -->
+    <div class="px-3.5 pt-3.5 pb-2">
+      <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.08] border border-white/10">
+        <div id="sidebarUserAvatar" class="w-8 h-8 rounded-full bg-sky-500 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-inner">MJ</div>
+        <div class="min-w-0">
+          <p id="sidebarUserName" class="text-xs font-bold text-white truncate">Admin Stuffing</p>
+          <p class="text-[10px] text-blue-200/70 uppercase tracking-wider truncate">PT Marindo Jaya Maros</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav id="navTabs" class="flex-1 overflow-y-auto no-scrollbar px-3 py-2 space-y-4">
+      <!-- Group: Utama -->
+      <div class="space-y-1">
+        <p data-stf-i18n="nav_main" class="px-3 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Utama</p>
+        <button type="button" data-tab="dashboard" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer text-left">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span data-stf-i18n="tab_dashboard" class="truncate">Dashboard &amp; Sinkronisasi</span>
+        </button>
+        <button type="button" data-tab="recap" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer text-left">
+          <i data-lucide="table-2" class="w-4 h-4 shrink-0"></i>
+          <span data-stf-i18n="tab_recap" class="truncate">Rekapitulasi Kontainer</span>
+        </button>
+        <button type="button" data-tab="editor" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer text-left">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i>
+          <span data-stf-i18n="tab_editor" class="truncate">Input Data Terpadu</span>
+        </button>
+      </div>
+
+      <!-- Group: Dokumen Stuffing -->
+      <div class="space-y-1">
+        <p data-stf-i18n="nav_docs" class="px-3 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Dokumen Stuffing (6 File)</p>
+        <div class="bg-black/15 rounded-xl p-1 space-y-0.5">
+          <button type="button" data-tab="doc1" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer text-left">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0 opacity-80"></i>
+            <span data-stf-i18n="tab_doc1" class="truncate">1. Surat Permohonan</span>
+          </button>
+          <button type="button" data-tab="doc2" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer text-left">
+            <i data-lucide="clipboard-check" class="w-3.5 h-3.5 shrink-0 opacity-80"></i>
+            <span data-stf-i18n="tab_doc2" class="truncate">2. Berita Acara</span>
+          </button>
+          <button type="button" data-tab="doc3" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer text-left">
+            <i data-lucide="camera" class="w-3.5 h-3.5 shrink-0 opacity-80"></i>
+            <span data-stf-i18n="tab_doc3" class="truncate">3. Foto Kegiatan</span>
+          </button>
+          <button type="button" data-tab="doc4" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer text-left">
+            <i data-lucide="file-signature" class="w-3.5 h-3.5 shrink-0 opacity-80"></i>
+            <span data-stf-i18n="tab_doc4" class="truncate">4. Surat Pernyataan</span>
+          </button>
+          <button type="button" data-tab="doc5" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer text-left">
+            <i data-lucide="receipt" class="w-3.5 h-3.5 shrink-0 opacity-80"></i>
+            <span class="truncate">5. Invoice</span>
+          </button>
+          <button type="button" data-tab="doc6" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer text-left">
+            <i data-lucide="package-check" class="w-3.5 h-3.5 shrink-0 opacity-80"></i>
+            <span class="truncate">6. Packing List</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Group: Portal & Integrasi -->
+      <div class="space-y-1">
+        <p data-stf-i18n="nav_portal" class="px-3 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Portal Terintegrasi</p>
+        <button type="button" onclick="window.location.href='Invoice.html'" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer">
+          <span class="flex items-center gap-2.5 truncate">
+            <i data-lucide="landmark" class="w-4 h-4 shrink-0 text-sky-300"></i>
+            <span data-stf-i18n="nav_invoice" class="truncate">Sistem Invoice &amp; Billing</span>
+          </span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60"></i>
+        </button>
+        <button type="button" onclick="window.location.href='index.html'" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer">
+          <span class="flex items-center gap-2.5 truncate">
+            <i data-lucide="home" class="w-4 h-4 shrink-0 text-emerald-300"></i>
+            <span data-stf-i18n="nav_home" class="truncate">Beranda Perusahaan</span>
+          </span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="p-3 border-t border-white/10 space-y-2">
+      <button id="btnLogoutStuffing" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/25 text-rose-200 hover:text-white transition cursor-pointer">
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        <span data-stf-i18n="btn_logout">Keluar dari Sistem</span>
+      </button>
+      <p class="text-[10px] text-center text-blue-200/40">Marindo Stuffing v2.0 • 2026</p>
+    </div>
+  </aside>
+
+  <!-- Right Main Wrapper -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Slim White Top Utility Header -->
+    <header class="no-print min-h-14 h-auto py-2 sm:py-0 bg-white border-b border-slate-200/90 sticky top-0 z-20 px-3 sm:px-6 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+      <!-- Left: Mobile Toggle & Active Shipment Switcher -->
+      <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
+        <button id="btnToggleSidebar" type="button" onclick="toggleSidebarVisibility()" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-sky-700 transition cursor-pointer shrink-0" title="Tampilkan / Sembunyikan Navigasi" aria-label="Tampilkan atau Sembunyikan Navigasi">
+          <i data-lucide="panel-left" class="w-4 h-4"></i>
+        </button>
+        <div class="inline-flex items-center h-9 bg-slate-100/90 border border-slate-200/90 rounded-xl p-1 gap-1 min-w-0 flex-1 sm:flex-initial">
+          <select id="shipmentSelector" class="bg-transparent text-xs text-slate-700 font-semibold px-1.5 sm:px-2 h-full focus:outline-none min-w-0 flex-1 sm:flex-initial max-w-[140px] sm:max-w-[230px] truncate"></select>
+          <button id="btnNewShipment" type="button" class="inline-flex items-center gap-1 h-7 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-2 sm:px-2.5 rounded-lg transition cursor-pointer whitespace-nowrap shadow-2xs shrink-0" title="Buat Kontainer Baru">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span data-stf-i18n="btn_new" class="hidden sm:inline">Baru</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Language, Sync & Print Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Language Switcher ID / EN -->
+        <div role="group" aria-label="Pilih Bahasa" class="inline-flex items-center h-9 gap-0.5 p-1 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold shrink-0">
+          <button type="button" data-stf-lang="id" onclick="setStuffingLanguage('id')" class="stf-lang-btn px-2 sm:px-2.5 h-7 rounded-lg bg-sky-700 text-white shadow-2xs transition cursor-pointer">ID</button>
+          <button type="button" data-stf-lang="en" onclick="setStuffingLanguage('en')" class="stf-lang-btn px-2 sm:px-2.5 h-7 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">EN</button>
+        </div>
+        <div class="hidden sm:inline-flex items-center h-9 bg-slate-100/80 border border-slate-200 rounded-xl p-1 gap-1">
+          <button id="btnPullFromInvoice" type="button" class="inline-flex items-center gap-1 h-7 bg-white hover:bg-sky-50 text-sky-800 text-xs font-semibold px-2.5 rounded-lg transition cursor-pointer whitespace-nowrap" title="Ambil data aktif dari Invoice.html">
+            <i data-lucide="arrow-down-left" class="w-3.5 h-3.5 text-sky-600"></i>
+            <span data-stf-i18n="btn_pull_inv">Tarik Invoice</span>
+          </button>
+          <button id="btnPushToInvoice" type="button" class="inline-flex items-center gap-1 h-7 bg-white hover:bg-emerald-50 text-emerald-800 text-xs font-semibold px-2.5 rounded-lg transition cursor-pointer whitespace-nowrap" title="Kirim data ini ke draft Invoice.html">
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span data-stf-i18n="btn_push_inv">Kirim Invoice</span>
+          </button>
+        </div>
+
+        <button id="btnPrintAll" type="button" class="inline-flex items-center gap-1.5 h-9 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-2.5 sm:px-3.5 rounded-xl transition cursor-pointer whitespace-nowrap shadow-xs" title="Cetak Semua 6 Dokumen (F4: 215mm x 330mm)">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span data-stf-i18n="btn_print_all" class="hidden sm:inline">Cetak Semua (6 File)</span>
+          <span data-stf-i18n="btn_print_short" class="sm:hidden">Cetak</span>
+        </button>
+        <button id="btnSaveToRecapTop" type="button" onclick="saveCurrentShipmentToRecap(false)" class="inline-flex items-center gap-1.5 h-9 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 sm:px-3.5 rounded-xl transition cursor-pointer whitespace-nowrap shadow-xs" title="Simpan &amp; Rekap Data Kontainer">
+          <i data-lucide="save" class="w-3.5 h-3.5"></i>
+          <span data-stf-i18n="btn_save_recap">Simpan</span>
+        </button>
+      </div>
+    </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-xl border border-slate-700 flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">Tersimpan</span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 print-only-container">
+
+    <!-- VIEW 1: DASHBOARD & SINKRONISASI -->
+    <section id="view-dashboard" class="space-y-6 no-print ui-fade-in">
+      <!-- Sync Audit Banner -->
+      <div id="auditBanner" class="rounded-xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs hover:border-sky-200 transition">
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <span data-stf-i18n="kpi_qty">Total Kemasan (TIR 1–10)</span>
+            <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="package" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiQty" class="mt-2 text-2xl font-extrabold text-slate-900 tracking-tight">1,852 mc</p>
+          <p data-stf-i18n="kpi_qty_sub" class="mt-1 text-[11px] text-slate-500">Tersinkron ke BA, Invoice &amp; Packing List</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs hover:border-indigo-200 transition">
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <span data-stf-i18n="kpi_weight">Berat Bersih Aktual</span>
+            <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="scale" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiWeight" class="mt-2 text-2xl font-extrabold text-slate-900 tracking-tight">18,520 Kg</p>
+          <p id="kpiVariance" class="mt-1 text-[11px] text-amber-600 font-medium">Selisih -480 Kg dari estimasi permohonan</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs hover:border-emerald-200 transition">
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <span data-stf-i18n="kpi_value">Nilai Total Invoice</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="banknote" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiValue" class="mt-2 text-2xl font-extrabold text-slate-900 tracking-tight">Rp 138.900.000</p>
+          <p id="kpiUnitPrice" class="mt-1 text-[11px] text-slate-500">Harga satuan Rp 7.500 / Kg</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs hover:border-rose-200 transition">
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <span data-stf-i18n="kpi_container">Kontainer &amp; Segel</span>
+            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="container" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiContainer" class="mt-2 text-lg font-extrabold text-slate-900 tracking-tight">KAGU 3330184</p>
+          <p id="kpiSeal" class="mt-1 text-[11px] text-slate-500 truncate">Seal: TKS.061609 • KM. MCC ANDALAS MS302</p>
+        </div>
+      </div>
+
+      <!-- Integration Matrix & TIR Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 data-stf-i18n="dash_map_title" class="text-base font-bold text-slate-900">Peta Integrasi Antar-File (6 Dokumen)</h2>
+              <p data-stf-i18n="dash_map_sub" class="text-xs text-slate-500">Setiap perubahan di Input Data Terpadu otomatis memperbarui seluruh dokumen berikut.</p>
+            </div>
+            <button type="button" data-stf-i18n="dash_edit_master" onclick="switchTab('editor')" class="text-xs font-semibold text-sky-600 hover:text-sky-700">Edit Data Master &rarr;</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="docCardsGrid"></div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <h2 data-stf-i18n="dash_chart_title" class="text-base font-bold text-slate-900">Distribusi Komposisi TIR</h2>
+          <p data-stf-i18n="dash_chart_sub" class="text-xs text-slate-500 mb-3">Jumlah kemasan (mc) per susunan TIR dalam kontainer.</p>
+          <div class="relative h-64 flex-1">
+            <canvas id="tirChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1B: REKAPITULASI PER KONTAINER -->
+    <section id="view-recap" class="hidden space-y-6 no-print ui-fade-in">
+      <!-- Aggregate KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span data-stf-i18n="recap_kpi_1">TOTAL KONTAINER</span>
+            <i data-lucide="boxes" class="w-4 h-4 text-sky-600"></i>
+          </div>
+          <p id="recapTotalContainers" class="mt-2 text-2xl font-bold text-slate-900">1</p>
+          <p id="recapReadyCount" class="mt-1 text-xs text-slate-500">1 siap / berangkat</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span data-stf-i18n="recap_kpi_2">AKUMULASI KEMASAN</span>
+            <i data-lucide="package-check" class="w-4 h-4 text-indigo-600"></i>
+          </div>
+          <p id="recapTotalQty" class="mt-2 text-2xl font-bold text-slate-900">1,852 mc</p>
+          <p id="recapAvgQty" class="mt-1 text-xs text-slate-500">Rata-rata 1,852 mc / kontainer</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span data-stf-i18n="recap_kpi_3">AKUMULASI BERAT AKTUAL</span>
+            <i data-lucide="scale" class="w-4 h-4 text-amber-600"></i>
+          </div>
+          <p id="recapTotalWeight" class="mt-2 text-2xl font-bold text-slate-900">18,520 Kg</p>
+          <p id="recapAvgRealization" class="mt-1 text-xs text-slate-500">Rata-rata realisasi 97.5%</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span data-stf-i18n="recap_kpi_4">TOTAL NILAI INVOICE</span>
+            <i data-lucide="wallet" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <p id="recapTotalValue" class="mt-2 text-2xl font-bold text-slate-900">Rp 138.900.000</p>
+          <p data-stf-i18n="recap_kpi_4_sub" class="mt-1 text-xs text-slate-500">Akumulasi seluruh pengiriman</p>
+        </div>
+      </div>
+
+      <!-- Filter, Search & Actions -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <h2 data-stf-i18n="recap_table_title" class="text-base font-bold text-slate-900">Tabel Rekapitulasi Per Kontainer</h2>
+            <p data-stf-i18n="recap_sub" class="text-xs text-slate-500">Pantau realisasi volume, nilai invoice, status pengiriman, dan kelengkapan 6 dokumen tiap kontainer.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="recapSearch" type="text" placeholder="Cari kontainer, seal, tujuan..." class="pl-9 pr-3 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none w-56" />
+            </div>
+            <select id="recapStatusFilter" class="text-xs sm:text-sm rounded-lg border border-slate-300 px-2.5 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+              <option value="ALL" data-stf-i18n="recap_all_status">Semua Status</option>
+              <option value="Persiapan">Persiapan</option>
+              <option value="Proses Stuffing">Proses Stuffing</option>
+              <option value="Siap Berangkat">Siap Berangkat</option>
+              <option value="Sudah Berangkat">Sudah Berangkat</option>
+            </select>
+            <button id="btnRecapAddContainer" type="button" class="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> <span data-stf-i18n="recap_add_btn">Tambah Kontainer</span>
+            </button>
+            <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> <span data-stf-i18n="recap_csv_btn">Ekspor CSV (Excel)</span>
+            </button>
+            <button id="btnExportJson" type="button" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-lg transition cursor-pointer" title="Ekspor Backup JSON">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> <span data-stf-i18n="recap_json_exp">Ekspor JSON</span>
+            </button>
+            <label class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-lg transition cursor-pointer" title="Impor Backup JSON">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span data-stf-i18n="recap_json_imp">Impor JSON</span>
+              <input id="inputImportJson" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto mt-4 rounded-lg border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                <th class="py-2.5 px-3">No</th>
+                <th data-stf-i18n="th_container" class="py-2.5 px-3">Kontainer &amp; Seal</th>
+                <th data-stf-i18n="th_consignee" class="py-2.5 px-3">Penerima &amp; Tujuan</th>
+                <th data-stf-i18n="th_voyage" class="py-2.5 px-3">Kapal / Tgl Berangkat</th>
+                <th data-stf-i18n="th_qty" class="py-2.5 px-3 text-right">Kemasan</th>
+                <th data-stf-i18n="th_weight" class="py-2.5 px-3 text-right">Aktual / Estimasi</th>
+                <th data-stf-i18n="th_value" class="py-2.5 px-3 text-right">Nilai Invoice</th>
+                <th data-stf-i18n="th_status" class="py-2.5 px-3">Status &amp; Foto</th>
+                <th data-stf-i18n="th_action" class="py-2.5 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="recapTableBody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="recapTableFoot" class="bg-slate-900 text-white font-bold"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <h3 data-stf-i18n="chart_vol_title" class="text-sm font-bold text-slate-900">Perbandingan Volume Estimasi vs Aktual (Kg)</h3>
+          <p data-stf-i18n="chart_vol_sub" class="text-xs text-slate-500 mb-3">Memantau selisih muatan antara Surat Permohonan dan Berita Acara per kontainer.</p>
+          <div class="relative h-64">
+            <canvas id="recapVolumeChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <h3 data-stf-i18n="chart_val_title" class="text-sm font-bold text-slate-900">Nilai Invoice Per Kontainer (Juta Rp)</h3>
+          <p data-stf-i18n="chart_val_sub" class="text-xs text-slate-500 mb-3">Kontribusi nilai pengiriman masing-masing kontainer.</p>
+          <div class="relative h-64">
+            <canvas id="recapValueChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: INPUT DATA TERPADU -->
+    <section id="view-editor" class="hidden space-y-6 no-print ui-fade-in">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <h2 data-stf-i18n="editor_title" class="text-lg font-bold text-slate-900">Input Data Terpadu (Single Source of Truth)</h2>
+            <p data-stf-i18n="editor_sub" class="text-xs text-slate-500">Ubah data di sini untuk memperbarui Surat Permohonan, Berita Acara, Foto Kegiatan, Pernyataan, Invoice, dan Packing List secara otomatis.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnSaveToRecapEditor" type="button" onclick="saveCurrentShipmentToRecap(true)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span data-stf-i18n="btn_save_to_recap">Simpan ke Rekap</span>
+            </button>
+            <button id="btnResetDefault" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer" data-stf-i18n="btn_reset_default">Reset Data Awal</button>
+            <button id="btnDeleteShipment" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer" data-stf-i18n="btn_delete_ship">Hapus Pengiriman</button>
+          </div>
+        </div>
+
+        <!-- Quick-Jump Section Pills -->
+        <div class="mt-4 flex flex-wrap items-center gap-1.5 pb-1">
+          <span data-stf-i18n="jump_to" class="text-[11px] font-semibold text-slate-400 mr-1">Lompat ke:</span>
+          <a href="#sec-a" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200/80 transition" data-stf-i18n="sec_a_pill">A. Perusahaan</a>
+          <a href="#sec-b" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200/80 transition" data-stf-i18n="sec_b_pill">B. Logistik &amp; Penerima</a>
+          <a href="#sec-c" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200/80 transition" data-stf-i18n="sec_c_pill">C. Nomor &amp; Tanggal</a>
+          <a href="#sec-d" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200/80 transition" data-stf-i18n="sec_d_pill">D. Komoditas &amp; TIR</a>
+          <a href="#sec-e" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200/80 transition" data-stf-i18n="sec_e_pill">E. Foto Kegiatan</a>
+          <a href="#sec-f" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200/80 transition" data-stf-i18n="sec_f_pill">F. Penandatangan &amp; TTD</a>
+        </div>
+
+        <div class="mt-6 space-y-8">
+          <!-- Section A: Perusahaan & Pimpinan -->
+          <div id="sec-a" class="scroll-mt-28">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 inline-flex items-center justify-center text-xs">A</span>
+              Identitas Perusahaan &amp; Penandatangan
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Nama Perusahaan (UPI/UPL)</label>
+                <input type="text" data-bind="companyName" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Email Perusahaan</label>
+                <input type="text" data-bind="companyEmail" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Telepon Kantor / Kontak</label>
+                <input type="text" data-bind="companyPhone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Alamat Perusahaan</label>
+                <input type="text" data-bind="companyAddress" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Kontak Lapangan (Permohonan)</label>
+                <input type="text" data-bind="contactPersonPhone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Alamat Lokasi Stuffing</label>
+                <input type="text" data-bind="stuffingAddress" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Nama Pimpinan / Direktur</label>
+                <input type="text" data-bind="directorName" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Jabatan (Surat Pernyataan)</label>
+                <input type="text" data-bind="directorTitle" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Tempat / Tgl Lahir Pimpinan</label>
+                <input type="text" data-bind="directorBirth" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Alamat Pimpinan (Surat Pernyataan)</label>
+                <input type="text" data-bind="directorAddress" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">No. HP Pimpinan</label>
+                <input type="text" data-bind="directorPhone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section B: Penerima, Logistik & Karantina -->
+          <div id="sec-b" class="pt-6 border-t border-slate-200 scroll-mt-28">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 inline-flex items-center justify-center text-xs">B</span>
+              Penerima, Logistik Kontainer &amp; Karantina
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Nama Penerima</label>
+                <input type="text" data-bind="consigneeName" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Alamat Penerima</label>
+                <input type="text" data-bind="consigneeAddress" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Asal (Departure)</label>
+                <input type="text" data-bind="departure" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Tujuan (Destination)</label>
+                <input type="text" data-bind="destination" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Daerah Tujuan (Berita Acara)</label>
+                <input type="text" data-bind="destinationCity" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Nomor Kontainer</label>
+                <input type="text" data-bind="containerNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Nomor Seal</label>
+                <input type="text" data-bind="sealNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Nama Kapal / Voyage</label>
+                <input type="text" data-bind="voyage" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal Berangkat (Shipping Date)</label>
+                <input type="text" data-bind="shippingDate" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Petugas Karantina</label>
+                <input type="text" data-bind="quarantineOfficer" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Balai Karantina Tujuan</label>
+                <input type="text" data-bind="quarantineOffice" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Status Pengiriman Kontainer</label>
+                <select data-bind="shippingStatus" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
+                  <option value="Persiapan">Persiapan</option>
+                  <option value="Proses Stuffing">Proses Stuffing</option>
+                  <option value="Siap Berangkat">Siap Berangkat</option>
+                  <option value="Sudah Berangkat">Sudah Berangkat</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section C: Penomoran & Tanggal Dokumen -->
+          <div id="sec-c" class="pt-6 border-t border-slate-200 scroll-mt-28">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 inline-flex items-center justify-center text-xs">C</span>
+              Penomoran &amp; Jadwal Lintas Dokumen
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">No. Surat Permohonan</label>
+                <input type="text" data-bind="permohonanNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal Surat Permohonan</label>
+                <input type="text" data-bind="permohonanDate" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Hari/Tgl Rencana Stuffing</label>
+                <input type="text" data-bind="stuffingPlanDate" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Jam Stuffing</label>
+                <input type="text" data-bind="stuffingTime" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Tgl Pelaksanaan Aktual (BA)</label>
+                <input type="text" data-bind="actualStuffingRange" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal TTD BA / Pernyataan / Invoice</label>
+                <input type="text" data-bind="docSignDate" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Kode Referensi INV &amp; PL</label>
+                <input type="text" data-bind="refCode" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal Packing List</label>
+                <input type="text" data-bind="packingListDate" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Estimasi Volume Awal (Kg)</label>
+                <input type="number" data-bind="estimatedVolumeKg" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section D: Komoditi (Multi Jenis Ikan & Size), Harga & Komposisi TIR -->
+          <div id="sec-d" class="pt-6 border-t border-slate-200 scroll-mt-28">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 inline-flex items-center justify-center text-xs">D</span>
+                Daftar Jenis Ikan, Size, Harga &amp; Komposisi Kontainer (TIR)
+              </h3>
+              <button id="btnAddProduct" type="button" class="inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Jenis Ikan / Size
+              </button>
+            </div>
+
+            <!-- Multi-Fish & Multi-Size Catalog -->
+            <div class="rounded-lg border border-slate-200 overflow-x-auto mb-5">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                    <th class="py-2 px-3 w-8">#</th>
+                    <th class="py-2 px-3">Nama Komoditi (Permohonan &amp; BA)</th>
+                    <th class="py-2 px-3">Deskripsi (INV &amp; PL)</th>
+                    <th class="py-2 px-3 w-32">Size</th>
+                    <th class="py-2 px-3 w-36">Harga Satuan (Rp/Kg)</th>
+                    <th class="py-2 px-3 text-right w-40">Subtotal Aktual</th>
+                    <th class="py-2 px-2 text-center w-10"></th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-5">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Net / Kemasan (Kg)</label>
+                <input type="number" data-bind="netPerMc" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Gross / Kemasan (Kg)</label>
+                <input type="number" data-bind="grossPerMc" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div class="md:col-span-3 bg-sky-50 border border-sky-200 rounded-lg px-4 py-2 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs text-sky-700 font-medium">Total Otomatis dari TIR:</span>
+                  <p id="editorAutoSummary" class="text-sm font-bold text-sky-900">1,852 mc • 18,520 Kg • Rp 138,900,000</p>
+                </div>
+                <button id="btnAddTir" type="button" class="inline-flex items-center gap-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah TIR
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="tirInputsGrid"></div>
+          </div>
+
+          <!-- Section E: Upload Foto Kegiatan Stuffing -->
+          <div id="sec-e" class="pt-6 border-t border-slate-200 scroll-mt-28">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 inline-flex items-center justify-center text-xs">E</span>
+              Lampiran 8 Foto Pengawasan Stuffing (Dokumen 3)
+            </h3>
+            <p class="text-xs text-slate-500 mb-3">Unggah foto asli dari kamera/HP untuk ditampilkan otomatis pada halaman <strong>3. Foto Kegiatan</strong>.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="photoUploadGrid"></div>
+          </div>
+
+          <!-- Section F: Penandatangan & Upload Tanda Tangan (TTD) -->
+          <div id="sec-f" class="pt-6 border-t border-slate-200 scroll-mt-28">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 inline-flex items-center justify-center text-xs">F</span>
+              <span data-stf-i18n="sec_f_title">Form Penandatangan &amp; Upload Tanda Tangan (TTD)</span>
+            </h3>
+            <p data-stf-i18n="sec_f_sub" class="text-xs text-slate-500 mb-4">Unggah gambar tanda tangan (disarankan PNG transparan atau berlatar putih) untuk ditampilkan otomatis pada seluruh dokumen terkait.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="signaturesFormGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: DOCUMENT PREVIEW CONTAINER (DOC 1 - 6) -->
+    <section id="view-docs" class="hidden space-y-4">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span data-stf-i18n="badge_synced" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Tersinkronisasi</span>
+          <span id="activeDocLabel" class="text-sm font-semibold text-slate-800">Pratinjau Dokumen</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5 gap-0.5">
+            <button type="button" onclick="stepDocumentTab(-1)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white transition cursor-pointer" title="Dokumen Sebelumnya">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Prev
+            </button>
+            <button type="button" onclick="stepDocumentTab(1)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white transition cursor-pointer" title="Dokumen Berikutnya">
+              Next <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <button type="button" onclick="switchTab('editor')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer" data-stf-i18n="btn_edit_data">Edit Data</button>
+          <button id="btnPrintCurrent" type="button" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span data-stf-i18n="btn_print_pdf">Cetak / Simpan PDF</span>
+          </button>
+        </div>
+      </div>
+      <div id="docsRenderArea" class="space-y-8"></div>
+    </section>
+
+  </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mjm_stuffing_system_v1';
+
+    const DEFAULT_PHOTO_LABELS = [
+      '1. Kondisi Kontainer Kosong',
+      '2. Pemeriksaan Sampel Produk',
+      '3. Proses Muat Awal',
+      '4. Penataan Susunan TIR',
+      '5. Proses Stuffing Lanjutan',
+      '6. Kontainer Terisi Penuh',
+      '7. Pemasangan Segel Karantina',
+      '8. Pintu Kontainer & Nomor Unit'
+    ];
+
+    function createDefaultShipment() {
+      return {
+        id: 'mjm-2026-03051',
+        companyName: 'PT MARINDO JAYA MAROS',
+        companyAddress: 'JL. Dr. Ratulangi (Poros Makassar – Pangkep), Desa/kelurahan Allepolea, Kec. Lau, Kab. Maros, Provinsi Sulawesi Selatan. Kode Pos: 90514',
+        companyEmail: 'Marindojayamrs@gmail.com',
+        companyPhone: '0813-4352-8788',
+        contactPersonPhone: '081341946651',
+        stuffingAddress: 'Jl. Pallantikan, Pettuade, Kec. Turikale, Kabupaten Maros, Sulawesi Selatan. 90516',
+        directorName: 'H. HERMAN R',
+        directorTitle: 'Direktur Utama / Pemilik',
+        directorAddress: 'Jl. Poros Makassar – Maros KM 22 Gudang Ikan',
+        directorBirth: 'Maros / 21 April 1984',
+        directorPhone: '082187051818',
+        consigneeName: 'Ahmad Apriyanto',
+        consigneeAddress: 'Jl. Jlamprang, Krapyak Lor, Kec. Pekalongan Utara, Kota Pekalongan, Jawa Tengah - 51149',
+        departure: 'MAKASSAR',
+        destination: 'PEKALONGAN',
+        destinationCity: 'Kota Pekalongan',
+        containerNo: 'KAGU 3330184',
+        sealNo: 'TKS.061609',
+        voyage: 'KM. MCC ANDALAS MS302',
+        shippingDate: '13 Desember 2026',
+        quarantineOfficer: 'SADIRUN',
+        quarantineOffice: 'Kepala Balai BBKHIT',
+        permohonanNo: '03.051/PPS/MJM/XII/2026',
+        permohonanDate: '09 Desember 2026',
+        stuffingPlanDate: 'Kamis, 10 Desember 2026',
+        stuffingTime: '13:00 WITA',
+        actualStuffingRange: '10 - 11 Desember 2026 / 13.00 WITA',
+        actualStuffingDays: 'Kamis – Jum’at, 10 - 11 Desember 2026',
+        docSignDate: '11 Desember 2026',
+        refCode: '191.111226',
+        packingListDate: '04 Desember 2026',
+        estimatedVolumeKg: 19000,
+        commodityFull: 'Ikan Sarden Utuh Beku (Sardinella sp)',
+        commodityShort: 'IKAN SARDEN BEKU',
+        size: 'A (10-20)',
+        netPerMc: 10,
+        grossPerMc: 10,
+        unitPrice: 7500,
+        sizePrices: { 'A (10-20)': 7500 },
+        shippingStatus: 'Siap Berangkat',
+        products: [
+          { id: 'p1', fishName: 'Ikan Sarden Utuh Beku (Sardinella sp)', desc: 'IKAN SARDEN BEKU', size: 'A (10-20)', unitPrice: 7500 }
+        ],
+        tirs: [183, 188, 183, 183, 183, 183, 183, 183, 183, 200].map(q => ([{ productId: 'p1', qty: q }])),
+        photos: Array(8).fill(null),
+        directorSignature: null,
+        quarantineSignature: null
+      };
+    }
+
+    let state = {
+      shipments: [createDefaultShipment()],
+      activeId: 'mjm-2026-03051',
+      activeTab: 'dashboard',
+      printAllMode: false
+    };
+
+    let tirChartInstance = null;
+    let recapVolumeChartInstance = null;
+    let recapValueChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.shipments) && parsed.shipments.length > 0) {
+            state.shipments = parsed.shipments;
+            state.activeId = parsed.activeId || parsed.shipments[0].id;
+          }
+        }
+      } catch (e) {
+        console.warn('localStorage tidak tersedia:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          shipments: state.shipments,
+          activeId: state.activeId
+        }));
+      } catch (e) {
+        console.warn('Gagal menyimpan ke localStorage:', e);
+      }
+    }
+
+    function getActive() {
+      return state.shipments.find(s => s.id === state.activeId) || state.shipments[0];
+    }
+
+    function ensureProducts(s) {
+      if (!Array.isArray(s.products) || s.products.length === 0) {
+        s.products = [{
+          id: 'p1',
+          fishName: s.commodityFull || 'Ikan Sarden Utuh Beku (Sardinella sp)',
+          desc: s.commodityShort || 'IKAN SARDEN BEKU',
+          size: s.size || 'A (10-20)',
+          unitPrice: Number(s.unitPrice) || 7500
+        }];
+      }
+      return s.products;
+    }
+
+    function normalizeTirs(s) {
+      const products = ensureProducts(s);
+      const defaultProd = products[0];
+      if (!Array.isArray(s.tirs)) return [];
+      return s.tirs.map(entry => {
+        const arr = Array.isArray(entry) ? entry : [entry];
+        return arr.map(item => {
+          if (item && typeof item === 'object') {
+            if (item.productId && products.some(p => p.id === item.productId)) {
+              return { productId: item.productId, qty: Number(item.qty) || 0 };
+            }
+            const sz = item.size ? String(item.size) : defaultProd.size;
+            let matched = products.find(p => p.size === sz);
+            if (!matched) {
+              matched = {
+                id: 'p_' + (products.length + 1),
+                fishName: s.commodityFull || defaultProd.fishName,
+                desc: s.commodityShort || defaultProd.desc,
+                size: sz,
+                unitPrice: (s.sizePrices && s.sizePrices[sz] !== undefined) ? Number(s.sizePrices[sz]) : defaultProd.unitPrice
+              };
+              products.push(matched);
+            }
+            return { productId: matched.id, qty: Number(item.qty) || 0 };
+          }
+          return { productId: defaultProd.id, qty: Number(item) || 0 };
+        });
+      });
+    }
+
+    function computeMetrics(s) {
+      const products = ensureProducts(s);
+      const normTirs = normalizeTirs(s);
+      const netPerMc = Number(s.netPerMc) || 0;
+      const grossPerMc = Number(s.grossPerMc) || 0;
+      const estVol = Number(s.estimatedVolumeKg) || 0;
+
+      const prodQtyMap = new Map();
+      products.forEach(p => prodQtyMap.set(p.id, 0));
+
+      let totalQty = 0;
+      normTirs.forEach(items => {
+        items.forEach(it => {
+          const q = Number(it.qty) || 0;
+          totalQty += q;
+          prodQtyMap.set(it.productId, (prodQtyMap.get(it.productId) || 0) + q);
+        });
+      });
+
+      const sizeBreakdown = products.map(p => {
+        const qty = prodQtyMap.get(p.id) || 0;
+        const nw = qty * netPerMc;
+        const gw = qty * grossPerMc;
+        const up = Number(p.unitPrice) || 0;
+        const tp = nw * up;
+        return {
+          productId: p.id,
+          fishName: p.fishName,
+          desc: p.desc,
+          size: p.size,
+          qty,
+          netWeight: nw,
+          grossWeight: gw,
+          unitPrice: up,
+          totalPrice: tp
+        };
+      }).filter(b => b.qty > 0 || products.length === 1);
+
+      const fishMap = new Map();
+      sizeBreakdown.forEach(b => {
+        const cur = fishMap.get(b.fishName) || { fishName: b.fishName, qty: 0, netWeight: 0 };
+        cur.qty += b.qty;
+        cur.netWeight += b.netWeight;
+        fishMap.set(b.fishName, cur);
+      });
+      const fishBreakdown = Array.from(fishMap.values());
+
+      const netWeight = totalQty * netPerMc;
+      const grossWeight = totalQty * grossPerMc;
+      const totalPrice = sizeBreakdown.reduce((sum, b) => sum + b.totalPrice, 0);
+      const varianceKg = netWeight - estVol;
+      const realizationPct = estVol > 0 ? ((netWeight / estVol) * 100).toFixed(1) : '0.0';
+      return { totalQty, netWeight, grossWeight, totalPrice, varianceKg, realizationPct, normTirs, sizeBreakdown, fishBreakdown, products };
+    }
+
+    function fmtNum(n) {
+      return new Intl.NumberFormat('en-US').format(Number(n) || 0);
+    }
+
+    function fmtIdNum(n) {
+      return new Intl.NumberFormat('id-ID').format(Number(n) || 0);
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function renderLetterhead(s, docBadge, docSubCode) {
+      return `
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-sky-900 via-sky-700 to-sky-500"></div>
+        <div class="mb-5 pt-1">
+          <div class="flex flex-col sm:flex-row print:flex-row sm:items-start print:items-start justify-between gap-4 pb-3.5 border-b-2 border-sky-800">
+            <div class="flex items-start gap-3.5 flex-1 min-w-0">
+              <div class="w-24 flex flex-col items-center justify-center shrink-0 pt-0.5">
+                <img data-company-logo="https://marindojayamaros.com/LOGO%20MARINDO.png" src="https://marindojayamaros.com/LOGO%20MARINDO.png" alt="Logo PT Marindo Jaya Maros" class="w-24 h-14 object-contain" onload="this.classList.remove('hidden'); if(this.nextElementSibling) this.nextElementSibling.classList.add('hidden');" onerror="this.classList.add('hidden'); if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" />
+                <div class="hidden flex flex-col items-center">
+                  <svg viewBox="0 0 120 64" class="w-16 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 30C34 14 62 12 88 22L106 14L100 28L108 38L86 32C62 40 34 38 18 30Z" fill="#0284C7"/>
+                    <path d="M12 45C36 35 64 51 94 38C101 35 107 37 112 40" stroke="#0369A1" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M24 52C44 45 68 56 96 47" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                  <span class="text-[6.5px] font-extrabold tracking-tight text-slate-900 text-center leading-none mt-1">${esc(s.companyName)}</span>
+                </div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[18px] font-extrabold tracking-tight text-slate-900 leading-tight">${esc(s.companyName)}</div>
+                <div class="text-[9px] font-bold tracking-wider text-sky-700 uppercase mt-0.5">SEAFOOD PROCESSING, COLD STORAGE &amp; EXPORT - DOMESTIC</div>
+                <div class="text-[10px] text-slate-600 leading-snug max-w-[380px] mt-1">${esc(s.companyAddress)}</div>
+                <div class="text-[10px] text-slate-600 mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <span><strong class="text-slate-800">Telp/WA:</strong> ${esc(s.companyPhone)}</span>
+                  <span><strong class="text-slate-800">Email:</strong> ${esc(s.companyEmail)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col items-start sm:items-end print:items-end shrink-0">
+              <div class="min-w-[140px] text-center bg-sky-800 text-white font-bold text-[11.5px] tracking-wider uppercase px-4 py-1.5 rounded-md shadow-sm">${esc(docBadge)}</div>
+              ${docSubCode ? `<div class="min-w-[140px] text-center border border-sky-300 bg-sky-50/70 text-sky-900 rounded-md px-3 py-1 text-[10.5px] font-semibold mt-1.5">${esc(docSubCode)}</div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSignatureBlock(topLine, roleLine, sigImg, signerName, bottomLine) {
+      return `
+        <div class="inline-block text-center text-[11.5px] min-w-[170px]">
+          ${topLine ? `<div class="text-slate-600">${esc(topLine)}</div>` : ''}
+          ${roleLine ? `<div class="font-medium text-slate-700">${esc(roleLine)}</div>` : ''}
+          <div class="h-20 flex items-center justify-center my-1">
+            ${sigImg ? `<img src="${sigImg}" alt="TTD ${esc(signerName)}" class="h-16 max-w-[160px] object-contain mx-auto" />` : ''}
+          </div>
+          <div class="font-bold text-slate-900">${esc(signerName)}</div>
+          ${bottomLine ? `<div class="border-t border-slate-900 w-40 mx-auto my-1"></div><div class="text-[11px] font-semibold text-slate-700">${esc(bottomLine)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderDoc1(s, m) {
+      return `
+        <div class="a4-sheet doc-font text-[11.5px] leading-relaxed text-slate-800">
+          ${renderLetterhead(s, 'PERMOHONAN', '')}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 border border-slate-300 rounded-md p-3.5 mb-4 text-[11px]">
+            <div class="space-y-1">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Nomor Surat</div>
+              <div class="font-bold text-slate-900">${esc(s.permohonanNo)}</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 pt-1">Perihal</div>
+              <div class="font-bold text-sky-800">PERMOHONAN PENGAWASAN STUFFING</div>
+            </div>
+            <div class="space-y-1 sm:border-l sm:border-slate-300 sm:pl-4">
+              <div class="text-slate-500">Maros, ${esc(s.permohonanDate)}</div>
+              <div class="pt-1 text-slate-600">Kepada Yth,</div>
+              <div class="font-bold text-slate-900">${esc(s.quarantineOffice)}</div>
+              <div class="text-slate-600">Di - Tempat</div>
+            </div>
+          </div>
+          <p class="mb-2">Dengan hormat,</p>
+          <p class="mb-3 text-justify">Berhubung Perusahaan kami akan melakukan Loading / Stuffing, maka bersama ini kami mengajukan Permohonan untuk dilakukan Pengawasan Stuffing pada Perusahaan kami :</p>
+          <div class="rounded-lg border border-slate-300 overflow-hidden mb-5">
+          <table class="w-full text-[11px]  border-collapse ">
+            <thead>
+              <tr class="bg-sky-800 text-white text-left">
+                <th class="border border-sky-700 px-2.5 py-2 w-10 text-center">NO</th>
+                <th class="border border-sky-700 px-3 py-2 w-48">URAIAN DATA</th>
+                <th class="border border-sky-700 px-3 py-2">KETERANGAN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b border-slate-300"><td class="border-r border-slate-300 py-1.5 px-2.5 text-center font-semibold bg-slate-50 text-slate-600">1</td><td class="border-r border-slate-300 py-1.5 px-3 bg-slate-50 text-slate-700">Nama Perusahaan</td><td class="py-1.5 px-3 font-semibold text-slate-900">${esc(s.companyName)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="border-r border-slate-300 py-1.5 px-2.5 text-center font-semibold bg-slate-50 text-slate-600 align-top">2</td><td class="border-r border-slate-300 py-1.5 px-3 bg-slate-50 text-slate-700 align-top">Alamat</td><td class="py-1.5 px-3">${esc(s.companyAddress)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="border-r border-slate-300 py-1.5 px-2.5 text-center font-semibold bg-slate-50 text-slate-600">3</td><td class="border-r border-slate-300 py-1.5 px-3 bg-slate-50 text-slate-700">Nama Penerima</td><td class="py-1.5 px-3 uppercase font-semibold text-slate-900">${esc(s.consigneeName)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="border-r border-slate-300 py-1.5 px-2.5 text-center font-semibold bg-slate-50 text-slate-600 align-top">4</td><td class="border-r border-slate-300 py-1.5 px-3 bg-slate-50 text-slate-700 align-top">Alamat</td><td class="py-1.5 px-3">${esc(s.consigneeAddress)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="border-r border-slate-300 py-1.5 px-2.5 text-center font-semibold bg-slate-50 text-slate-600 align-top">5</td><td class="border-r border-slate-300 py-1.5 px-3 bg-slate-50 text-slate-700 align-top">Alamat Stuffing</td><td class="py-1.5 px-3">${esc(s.stuffingAddress)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="border-r border-slate-300 py-1.5 px-2.5 text-center font-semibold bg-slate-50 text-slate-600">6</td><td class="border-r border-slate-300 py-1.5 px-3 bg-slate-50 text-slate-700">Hari/ Tanggal Stuffing</td><td class="py-1.5 px-3 font-medium">${esc(s.stuffingPlanDate)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="border-r border-slate-300 py-1.5 px-2.5 text-center font-semibold bg-slate-50 text-slate-600">7</td><td class="border-r border-slate-300 py-1.5 px-3 bg-slate-50 text-slate-700">Jam Stuffing</td><td class="py-1.5 px-3">${esc(s.stuffingTime)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="border-r border-slate-300 py-1.5 px-2.5 text-center font-semibold bg-slate-50 text-slate-600">8</td><td class="border-r border-slate-300 py-1.5 px-3 bg-slate-50 text-slate-700">Komoditi</td><td class="py-1.5 px-3 font-medium">${m.fishBreakdown.map((f, i) => `<div>${i + 1}. ${esc(f.fishName)}</div>`).join("")}</td></tr>
+              <tr class="border-b border-slate-300"><td class="border-r border-slate-300 py-1.5 px-2.5 text-center font-semibold bg-slate-50 text-slate-600">9</td><td class="border-r border-slate-300 py-1.5 px-3 bg-slate-50 text-slate-700">Volume</td><td class="py-1.5 px-3 font-semibold tabular-nums">${fmtIdNum(s.estimatedVolumeKg)} Kg</td></tr>
+              <tr class="border-b border-slate-300"><td class="border-r border-slate-300 py-1.5 px-2.5 text-center font-semibold bg-slate-50 text-slate-600">10</td><td class="border-r border-slate-300 py-1.5 px-3 bg-slate-50 text-slate-700">No. Kontainer</td><td class="py-1.5 px-3 font-bold text-sky-800">${esc(s.containerNo)}</td></tr>
+              <tr><td class="border-r border-slate-300 py-1.5 px-2.5 text-center font-semibold bg-slate-50 text-slate-600">11</td><td class="border-r border-slate-300 py-1.5 px-3 bg-slate-50 text-slate-700">No. kontak</td><td class="py-1.5 px-3">${esc(s.contactPersonPhone)}</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <p class="mb-6 text-justify">Demikian Permohonan kami, atas bantuannya kami ucapkan terima kasih.</p>
+          <div class="flex justify-end pr-4">
+            ${renderSignatureBlock('Hormat Kami', s.companyName, s.directorSignature, s.directorName, 'DIREKTUR')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDoc2(s, m) {
+      return `
+        <div class="a4-sheet doc-font text-[11.5px] leading-relaxed text-slate-800">
+          ${renderLetterhead(s, 'BERITA ACARA', '')}
+          <div class="text-center mb-4">
+            <div class="text-[11px] font-bold tracking-widest text-sky-800 uppercase">BERITA ACARA</div>
+            <div class="text-[14px] font-bold text-slate-900 uppercase mt-0.5">HASIL PENGAWASAN STUFFING DOMESTIK PRODUK PERIKANAN</div>
+          </div>
+          <p class="mb-3 text-justify">Dengan ini kami menyatakan pada hari <strong>${esc(s.actualStuffingDays)}</strong> telah dilaksanakan kegiatan stuffing / pemeriksaan produk perikanan dengan data dan informasi produk sebagai berikut :</p>
+          <div class="rounded-lg border border-slate-300 overflow-hidden mb-4">
+          <table class="w-full border-collapse  text-[11px] ">
+            <thead>
+              <tr class="bg-sky-800 text-white text-left">
+                <th class="border border-sky-700 px-2.5 py-2 w-10 text-center">NO</th>
+                <th class="border border-sky-700 px-3 py-2 w-52">PARAMETER PEMERIKSAAN</th>
+                <th class="border border-sky-700 px-3 py-2">DATA HASIL PENGAWASAN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b border-slate-300">
+                <td class="border-r border-slate-300 px-2.5 py-2 text-center font-semibold bg-slate-50 text-slate-600 align-top">1</td>
+                <td class="border-r border-slate-300 px-3 py-2 bg-slate-50 align-top">
+                  <div class="text-slate-700">a. Nama Perusahaan UPL / UPLR</div>
+                  <div class="mt-1 text-slate-700">b. Alamat</div>
+                </td>
+                <td class="px-3 py-2 align-top">
+                  <div class="font-bold text-slate-900">${esc(s.companyName)}</div>
+                  <div class="mt-1 text-slate-700">${esc(s.companyAddress)}</div>
+                </td>
+              </tr>
+              <tr class="border-b border-slate-300">
+                <td class="border-r border-slate-300 px-2.5 py-2 text-center font-semibold bg-slate-50 text-slate-600 align-top">2</td>
+                <td class="border-r border-slate-300 px-3 py-2 bg-slate-50 align-top">
+                  <div class="text-slate-700">a. Jenis Produk</div>
+                  <div class="text-slate-700">b. Volume</div>
+                  <div class="text-slate-700">c. Jumlah Kemasan</div>
+                </td>
+                <td class="px-3 py-2 align-top tabular-nums">
+                  ${m.fishBreakdown.map((f, i) => `<div>${i + 1}. ${esc(f.fishName)} ${fmtNum(f.qty)} mc / ${fmtNum(f.netWeight)} Kg</div>`).join('')}
+                  ${m.sizeBreakdown.length > 1 ? `<div class="text-[10.5px] text-slate-600 mt-0.5">${m.sizeBreakdown.map(b => `${esc(b.desc)} (${esc(b.size)}): ${fmtNum(b.qty)} mc`).join(' • ')}</div>` : ''}
+                  <div class="font-semibold text-slate-900">${fmtNum(m.netWeight)} Kg</div>
+                  <div class="font-semibold text-slate-900">${fmtNum(m.totalQty)} mc</div>
+                </td>
+              </tr>
+              <tr class="border-b border-slate-300">
+                <td class="border-r border-slate-300 px-2.5 py-2 text-center font-semibold bg-slate-50 text-slate-600 align-top">3</td>
+                <td class="border-r border-slate-300 px-3 py-2 bg-slate-50 align-top">
+                  <div class="text-slate-700">a. Nama Penerima</div>
+                  <div class="text-slate-700">b. Alamat</div>
+                </td>
+                <td class="px-3 py-2 align-top">
+                  <div class="font-bold text-slate-900">${esc(s.consigneeName)}</div>
+                  <div>${esc(s.consigneeAddress)}</div>
+                </td>
+              </tr>
+              <tr class="border-b border-slate-300">
+                <td class="border-r border-slate-300 px-2.5 py-2 text-center font-semibold bg-slate-50 text-slate-600">4</td>
+                <td class="border-r border-slate-300 px-3 py-2 bg-slate-50 text-slate-700">Daerah Tujuan</td>
+                <td class="px-3 py-2 font-semibold text-slate-900">${esc(s.destinationCity)}</td>
+              </tr>
+              <tr class="border-b border-slate-300">
+                <td class="border-r border-slate-300 px-2.5 py-2 text-center font-semibold bg-slate-50 text-slate-600 align-top">5</td>
+                <td class="border-r border-slate-300 px-3 py-2 bg-slate-50 align-top">
+                  <div class="font-semibold text-slate-800">Tanggal Stuffing / Pemeriksaan</div>
+                  <div class="text-slate-700">a. Tanggal / Waktu</div>
+                  <div class="text-slate-700">b. Nomor Kontainer / Seal</div>
+                </td>
+                <td class="px-3 py-2 align-top">
+                  <div>&nbsp;</div>
+                  <div>${esc(s.actualStuffingRange)}</div>
+                  <div class="font-bold text-sky-800">${esc(s.containerNo)} / ${esc(s.sealNo)}</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="border-r border-slate-300 px-2.5 py-2 text-center font-semibold bg-slate-50 text-slate-600">6</td>
+                <td class="border-r border-slate-300 px-3 py-2 bg-slate-50 text-slate-700">Perkiraan Tanggal Berangkat</td>
+                <td class="px-3 py-2 font-medium">${esc(s.shippingDate)}</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+          <p class="mb-8 text-justify">Demikian berita acara ini kami buat berdasarkan data yang ada.</p>
+          <div class="flex justify-between items-end px-4 mt-6">
+            ${renderSignatureBlock('Mengetahui', 'Petugas Karantina', s.quarantineSignature, s.quarantineOfficer, '')}
+            ${renderSignatureBlock(`Maros, ${s.docSignDate}`, 'Pimpinan UPI', s.directorSignature, s.directorName, '')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDoc3(s) {
+      const cells = DEFAULT_PHOTO_LABELS.map((label, idx) => {
+        const img = s.photos && s.photos[idx];
+        if (img) {
+          return `
+            <div class="rounded-md border border-slate-300 bg-white overflow-hidden flex flex-col">
+              <img src="${img}" alt="${esc(label)}" class="w-full h-40 object-cover" />
+              <div class="text-[10px] font-medium text-center py-1.5 px-1 bg-slate-50 text-slate-700 border-t border-slate-300">${esc(label)}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="rounded-md border border-dashed border-slate-300 bg-slate-50 h-48 flex flex-col items-center justify-center p-2 text-center">
+            <svg viewBox="0 0 48 48" class="w-7 h-7 text-slate-300 mb-1.5" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="6" y="10" width="36" height="28" rx="3"/>
+              <circle cx="17" cy="20" r="3"/>
+              <path d="M8 34l10-10 8 8 6-6 8 8"/>
+            </svg>
+            <span class="text-[10px] text-slate-600 font-semibold">${esc(label)}</span>
+            <span class="text-[9.5px] text-slate-400 mt-0.5">${idx === 0 ? esc(s.containerNo) : idx === 6 ? esc(s.sealNo) : 'Unggah di Input Data'}</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="a4-sheet doc-font text-[11.5px] leading-relaxed text-slate-800">
+          ${renderLetterhead(s, 'DOKUMENTASI', '')}
+          <div class="text-center mb-4">
+            <div class="text-[14px] font-bold tracking-wide text-slate-900 uppercase">FOTO PENGAWASAN STUFFING</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Kontainer: <strong class="text-slate-700">${esc(s.containerNo)}</strong> • Seal: <strong class="text-slate-700">${esc(s.sealNo)}</strong> • ${esc(s.actualStuffingRange)}</div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-10">
+            ${cells}
+          </div>
+          <div class="flex justify-between items-end px-4 mt-10">
+            ${renderSignatureBlock('Mengetahui', 'Petugas Karantina', s.quarantineSignature, s.quarantineOfficer, '')}
+            ${renderSignatureBlock(`Maros, ${s.docSignDate}`, s.companyName, s.directorSignature, s.directorName, '')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDoc4(s) {
+      return `
+        <div class="a4-sheet doc-font text-[11.5px] leading-relaxed text-slate-800">
+          ${renderLetterhead(s, 'PERNYATAAN', '')}
+          <div class="text-center mb-5">
+            <div class="text-[14px] font-bold tracking-wide text-slate-900 uppercase underline underline-offset-4">SURAT PERNYATAAN</div>
+          </div>
+          <p class="mb-3 text-justify">Saya yang bertanda tangan dibawah ini :</p>
+          <div class="rounded-lg border border-slate-300 overflow-hidden mb-5">
+          <table class="w-full text-[11px]  border-collapse ">
+            <tbody>
+              <tr class="border-b border-slate-300"><td class="w-44 py-1.5 px-3 bg-slate-50 text-slate-600 border-r border-slate-300">Nama</td><td class="py-1.5 px-3 font-bold text-slate-900">${esc(s.directorName)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="py-1.5 px-3 bg-slate-50 text-slate-600 border-r border-slate-300">Jabatan / Posisi</td><td class="py-1.5 px-3 font-medium">${esc(s.directorTitle)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="py-1.5 px-3 bg-slate-50 text-slate-600 border-r border-slate-300">Alamat</td><td class="py-1.5 px-3">${esc(s.directorAddress)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="py-1.5 px-3 bg-slate-50 text-slate-600 border-r border-slate-300">Tempat/Tgl Lahir</td><td class="py-1.5 px-3">${esc(s.directorBirth)}</td></tr>
+              <tr><td class="py-1.5 px-3 bg-slate-50 text-slate-600 border-r border-slate-300">No. HP</td><td class="py-1.5 px-3 font-medium">${esc(s.directorPhone)}</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <p class="mb-3 font-medium text-slate-900 text-justify">Dengan ini menyatakan bahwa :</p>
+          <ol class="list-decimal pl-6 space-y-2.5 mb-5 text-slate-700 text-justify">
+            <li>Jumlah dan jenis produk yang akan dilalulintaskan sesuai dengan permohonan pengawasan stuffing dengan nomor <strong class="text-slate-900">${esc(s.permohonanNo)}</strong> dan permohonan penerbitan HC (PTK) yang disampaikan oleh pihak UPI/UPRL kepada BBKHIT Sulawesi Selatan.</li>
+            <li>Produk hasil perikanan yang akan dilalulintaskan tidak termasuk yang dilindungi.</li>
+            <li>Bersedia melampirkan dokumen persyaratan terkait jika produk yang akan dilalulintaskan termasuk dalam jenis yang dibatasi/diatur pengeluarannya.</li>
+            <li>Bila dikemudian hari, kami terbukti melanggar surat pernyataan ini, maka kami bersedia menerima sanksi sesuai dengan ketentuan yang berlaku.</li>
+          </ol>
+          <p class="mb-12 text-justify">Demikian surat pernyataan ini kami buat dengan sebenar-benarnya untuk dipergunakan sebagaimana mestinya.</p>
+          <div class="flex justify-end pr-4">
+            ${renderSignatureBlock(`Maros, ${s.docSignDate}`, 'Yang membuat pernyataan,', s.directorSignature, s.directorName, '')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDoc5(s, m) {
+      return `
+        <div class="a4-sheet doc-font text-[11.5px] leading-relaxed text-slate-800">
+          ${renderLetterhead(s, 'INVOICE', `No.INV/${s.refCode}`)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 text-[11px]">
+            <div class="bg-slate-50 border border-slate-300 rounded-md p-3.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Kepada Yth :</div>
+              <div class="font-bold text-slate-900 text-[12px]">${esc(s.consigneeName)}</div>
+              <div class="text-slate-600 mt-1">${esc(s.consigneeAddress)}</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-300 rounded-md p-3.5">
+              <table class="w-full text-[11px]">
+                <tbody>
+                  <tr><td class="w-28 py-0.5 text-slate-500 font-medium">DEPARTURE</td><td class="w-3">:</td><td class="font-semibold text-slate-900">${esc(s.departure)}</td></tr>
+                  <tr><td class="py-0.5 text-slate-500 font-medium">DESTINATION</td><td>:</td><td class="font-semibold text-slate-900">${esc(s.destination)}</td></tr>
+                  <tr><td class="py-0.5 text-slate-500 font-medium">SHIPPING DATE</td><td>:</td><td class="font-semibold text-slate-900">${esc(s.shippingDate)}</td></tr>
+                  <tr><td class="py-0.5 text-slate-500 font-medium">NO. CONTAINER</td><td>:</td><td class="font-bold text-sky-800">${esc(s.containerNo)}</td></tr>
+                  <tr><td class="py-0.5 text-slate-500 font-medium">NO. SEAL</td><td>:</td><td class="font-semibold text-slate-900">${esc(s.sealNo)}</td></tr>
+                  <tr><td class="py-0.5 text-slate-500 font-medium">VOYAGE</td><td>:</td><td class="font-semibold text-slate-900">${esc(s.voyage)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-300 overflow-hidden mb-6">
+          <table class="w-full border-collapse  text-[11px] tabular-nums ">
+            <thead>
+              <tr class="bg-sky-800 text-white text-center font-semibold">
+                <th class="border border-sky-700 px-2 py-2.5">NO</th>
+                <th class="border border-sky-700 px-2 py-2.5">DESCRIPTION OF GOODS</th>
+                <th class="border border-sky-700 px-2 py-2.5">SIZE</th>
+                <th class="border border-sky-700 px-2 py-2.5">QTY</th>
+                <th class="border border-sky-700 px-2 py-2.5">NET</th>
+                <th class="border border-sky-700 px-2 py-2.5">NET WEIGHT</th>
+                <th class="border border-sky-700 px-2 py-2.5">UNIT PRICE</th>
+                <th class="border border-sky-700 px-2 py-2.5">TOTAL PRICE</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${m.sizeBreakdown.map((b, i) => `
+              <tr class="text-center border-b border-slate-300">
+                <td class="border-r border-slate-300 px-2 py-2.5">${i + 1}</td>
+                <td class="border-r border-slate-300 px-2 py-2.5 font-semibold text-slate-900">${esc(b.desc)}</td>
+                <td class="border-r border-slate-300 px-2 py-2.5">${esc(b.size)}</td>
+                <td class="border-r border-slate-300 px-2 py-2.5">${fmtNum(b.qty)}</td>
+                <td class="border-r border-slate-300 px-2 py-2.5">${s.netPerMc}</td>
+                <td class="border-r border-slate-300 px-2 py-2.5">${fmtNum(b.netWeight)}</td>
+                <td class="border-r border-slate-300 px-2 py-2.5">${fmtNum(b.unitPrice)}</td>
+                <td class="px-2 py-2.5 font-bold text-slate-900">${fmtNum(b.totalPrice)}</td>
+              </tr>
+              `).join('')}
+              <tr class="bg-sky-700 text-white font-bold text-center">
+                <td colspan="3" class="border-r border-sky-600 px-2 py-2">TOTAL</td>
+                <td class="border-r border-sky-600 px-2 py-2">${fmtNum(m.totalQty)}</td>
+                <td class="border-r border-sky-600 px-2 py-2"></td>
+                <td class="border-r border-sky-600 px-2 py-2">${fmtNum(m.netWeight)}</td>
+                <td class="border-r border-sky-600 px-2 py-2"></td>
+                <td class="px-2 py-2">${fmtNum(m.totalPrice)}</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+          <div class="flex justify-end pr-4 mt-8">
+            ${renderSignatureBlock(`Maros, ${s.docSignDate}`, s.companyName, s.directorSignature, s.directorName, 'DIREKTUR')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDoc6(s, m) {
+      const multiFish = m.fishBreakdown.length > 1;
+      const tirRows = m.normTirs.map((items, idx) => {
+        const lines = items.map(it => {
+          const p = m.products.find(x => x.id === it.productId) || m.products[0];
+          const label = multiFish ? `${esc(p.desc)} (${esc(p.size)})` : `SIZE ${esc(p.size)}`;
+          return `<div>${label} = <span class="font-semibold">${fmtNum(it.qty)}</span></div>`;
+        }).join('');
+        return `
+          <tr class="border-b border-slate-300">
+            <td class="border-r border-slate-300 px-2.5 py-1.5 font-semibold bg-slate-50 w-20 align-top">TIR ${idx + 1}</td>
+            <td class="px-3 py-1.5 text-center space-y-0.5 tabular-nums">${lines}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="a4-sheet doc-font text-[11.5px] leading-relaxed text-slate-800">
+          ${renderLetterhead(s, 'PACKING LIST', `No.PL/${s.refCode}`)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 text-[11px]">
+            <div class="bg-slate-50 border border-slate-300 rounded-md p-3.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Kepada Yth :</div>
+              <div class="font-bold text-slate-900 text-[12px]">${esc(s.consigneeName)}</div>
+              <div class="text-slate-600 mt-1">${esc(s.consigneeAddress)}</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-300 rounded-md p-3.5">
+              <table class="w-full text-[11px]">
+                <tbody>
+                  <tr><td class="w-28 py-0.5 text-slate-500 font-medium">DEPARTURE</td><td class="w-3">:</td><td class="font-semibold text-slate-900">${esc(s.departure)}</td></tr>
+                  <tr><td class="py-0.5 text-slate-500 font-medium">DESTINATION</td><td>:</td><td class="font-semibold text-slate-900">${esc(s.destination)}</td></tr>
+                  <tr><td class="py-0.5 text-slate-500 font-medium">SHIPPING DATE</td><td>:</td><td class="font-semibold text-slate-900">${esc(s.shippingDate)}</td></tr>
+                  <tr><td class="py-0.5 text-slate-500 font-medium">NO. CONTAINER</td><td>:</td><td class="font-bold text-sky-800">${esc(s.containerNo)}</td></tr>
+                  <tr><td class="py-0.5 text-slate-500 font-medium">NO. SEAL</td><td>:</td><td class="font-semibold text-slate-900">${esc(s.sealNo)}</td></tr>
+                  <tr><td class="py-0.5 text-slate-500 font-medium">VOYAGE</td><td>:</td><td class="font-semibold text-slate-900">${esc(s.voyage)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-300 overflow-hidden mb-6">
+          <table class="w-full border-collapse  text-[11px] tabular-nums ">
+            <thead>
+              <tr class="bg-sky-800 text-white text-center font-semibold">
+                <th class="border border-sky-700 px-2 py-2.5">NO</th>
+                <th class="border border-sky-700 px-2 py-2.5">DESCRIPTION OF GOODS</th>
+                <th class="border border-sky-700 px-2 py-2.5">SIZE</th>
+                <th class="border border-sky-700 px-2 py-2.5">QTY</th>
+                <th class="border border-sky-700 px-2 py-2.5">NET</th>
+                <th class="border border-sky-700 px-2 py-2.5">GROSS</th>
+                <th class="border border-sky-700 px-2 py-2.5">NET WEIGHT</th>
+                <th class="border border-sky-700 px-2 py-2.5">GROSS WEIGHT</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${m.sizeBreakdown.map((b, i) => `
+              <tr class="text-center border-b border-slate-300">
+                <td class="border-r border-slate-300 px-2 py-2.5">${i + 1}</td>
+                <td class="border-r border-slate-300 px-2 py-2.5 font-semibold text-slate-900">${esc(b.desc)}</td>
+                <td class="border-r border-slate-300 px-2 py-2.5">${esc(b.size)}</td>
+                <td class="border-r border-slate-300 px-2 py-2.5">${fmtNum(b.qty)}</td>
+                <td class="border-r border-slate-300 px-2 py-2.5">${s.netPerMc}</td>
+                <td class="border-r border-slate-300 px-2 py-2.5">${s.grossPerMc}</td>
+                <td class="border-r border-slate-300 px-2 py-2.5">${fmtNum(b.netWeight)}</td>
+                <td class="px-2 py-2.5">${fmtNum(b.grossWeight)}</td>
+              </tr>
+              `).join('')}
+              <tr class="bg-sky-700 text-white font-bold text-center">
+                <td colspan="3" class="border-r border-sky-600 px-2 py-2">TOTAL</td>
+                <td class="border-r border-sky-600 px-2 py-2">${fmtNum(m.totalQty)}</td>
+                <td class="border-r border-sky-600 px-2 py-2"></td>
+                <td class="border-r border-sky-600 px-2 py-2"></td>
+                <td class="border-r border-sky-600 px-2 py-2">${fmtNum(m.netWeight)}</td>
+                <td class="px-2 py-2">${fmtNum(m.grossWeight)}</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-between items-start gap-6 mt-4">
+            <div class="w-64">
+              <div class="rounded-lg border border-slate-300 overflow-hidden ">
+          <table class="w-full border-collapse  text-[11px]">
+                <thead>
+                  <tr class="bg-sky-800 text-white font-semibold text-center">
+                    <th colspan="2" class="px-2 py-2">KOMPOSISI KONTAINER</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${tirRows}
+                  <tr class="bg-sky-700 text-white font-bold">
+                    <td class="border-r border-sky-600 px-2.5 py-1.5 align-top">TOTAL</td>
+                    <td class="px-3 py-1.5 text-center space-y-0.5 tabular-nums">
+                      ${m.sizeBreakdown.length > 1
+                        ? m.sizeBreakdown.map(b => `<div class="text-[10.5px] font-medium">${multiFish ? `${esc(b.desc)} (${esc(b.size)})` : `SIZE ${esc(b.size)}`} = ${fmtNum(b.qty)}</div>`).join('') + `<div class="border-t border-sky-500 pt-0.5 mt-0.5">GRAND TOTAL = ${fmtNum(m.totalQty)}</div>`
+                        : `<div>SIZE ${esc(m.sizeBreakdown[0]?.size || s.size)} = ${fmtNum(m.totalQty)}</div>`
+                      }
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+          </div>
+            </div>
+            <div class="sm:ml-auto pr-4">
+              ${renderSignatureBlock(`Maros, ${s.packingListDate}`, s.companyName, s.directorSignature, s.directorName, 'DIREKTUR')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRecap() {
+      const searchVal = (document.getElementById('recapSearch')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('recapStatusFilter')?.value || 'ALL';
+
+      const allRows = state.shipments.map(s => ({ s, m: computeMetrics(s) }));
+      const filtered = allRows.filter(({ s }) => {
+        const st = s.shippingStatus || 'Siap Berangkat';
+        if (statusFilter !== 'ALL' && st !== statusFilter) return false;
+        if (!searchVal) return true;
+        const hay = `${s.containerNo} ${s.sealNo} ${s.consigneeName} ${s.destinationCity} ${s.voyage} ${s.permohonanNo}`.toLowerCase();
+        return hay.includes(searchVal);
+      });
+
+      const agg = allRows.reduce((acc, { s, m }) => {
+        acc.qty += m.totalQty;
+        acc.weight += m.netWeight;
+        acc.est += Number(s.estimatedVolumeKg) || 0;
+        acc.value += m.totalPrice;
+        if ((s.shippingStatus || 'Siap Berangkat') === 'Siap Berangkat' || s.shippingStatus === 'Sudah Berangkat') acc.ready += 1;
+        return acc;
+      }, { qty: 0, weight: 0, est: 0, value: 0, ready: 0 });
+
+      const isEn = (typeof stuffingLang !== 'undefined' && stuffingLang === 'en');
+      const count = allRows.length || 1;
+      const avgReal = agg.est > 0 ? ((agg.weight / agg.est) * 100).toFixed(1) : '0.0';
+      document.getElementById('recapTotalContainers').textContent = `${allRows.length}`;
+      document.getElementById('recapReadyCount').textContent = isEn ? `${agg.ready} ready / departed` : `${agg.ready} siap / sudah berangkat`;
+      document.getElementById('recapTotalQty').textContent = `${fmtNum(agg.qty)} mc`;
+      document.getElementById('recapAvgQty').textContent = isEn ? `Average ${fmtNum(Math.round(agg.qty / count))} mc / container` : `Rata-rata ${fmtNum(Math.round(agg.qty / count))} mc / kontainer`;
+      document.getElementById('recapTotalWeight').textContent = `${fmtNum(agg.weight)} Kg`;
+      document.getElementById('recapAvgRealization').textContent = isEn ? `Aggregate realization ${avgReal}%` : `Realisasi agregat ${avgReal}%`;
+      document.getElementById('recapTotalValue').textContent = `Rp ${fmtIdNum(agg.value)}`;
+
+      const tbody = document.getElementById('recapTableBody');
+      const tfoot = document.getElementById('recapTableFoot');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">${isEn ? 'No containers match the search filter.' : 'Tidak ada kontainer yang cocok dengan filter pencarian.'}</td></tr>`;
+        tfoot.innerHTML = '';
+      } else {
+        let sumQty = 0, sumWeight = 0, sumEst = 0, sumVal = 0;
+        const statusEnMap = {
+          'Persiapan': 'Preparation',
+          'Proses Stuffing': 'Stuffing Process',
+          'Siap Berangkat': 'Ready to Depart',
+          'Sudah Berangkat': 'Departed'
+        };
+        tbody.innerHTML = filtered.map(({ s, m }, idx) => {
+          sumQty += m.totalQty;
+          sumWeight += m.netWeight;
+          sumEst += Number(s.estimatedVolumeKg) || 0;
+          sumVal += m.totalPrice;
+          const st = s.shippingStatus || 'Siap Berangkat';
+          const stDisplay = isEn ? (statusEnMap[st] || st) : st;
+          const photoCount = (s.photos || []).filter(Boolean).length;
+          const isCurrent = s.id === state.activeId;
+          const statusBadge = {
+            'Persiapan': 'bg-slate-100 text-slate-700',
+            'Proses Stuffing': 'bg-amber-100 text-amber-800',
+            'Siap Berangkat': 'bg-sky-100 text-sky-800',
+            'Sudah Berangkat': 'bg-emerald-100 text-emerald-800'
+          }[st] || 'bg-slate-100 text-slate-700';
+
+          return `
+            <tr class="${isCurrent ? 'bg-sky-50/70' : 'hover:bg-slate-50'} transition">
+              <td class="py-3 px-3 text-slate-500 font-medium">${idx + 1}</td>
+              <td class="py-3 px-3">
+                <div class="font-bold text-slate-900">${esc(s.containerNo)} ${isCurrent ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-sky-600 text-white font-semibold">${isEn ? 'Active' : 'Aktif'}</span>` : ''}</div>
+                <div class="text-xs text-slate-500">Seal: ${esc(s.sealNo)} • ${esc(s.permohonanNo)}</div>
+              </td>
+              <td class="py-3 px-3">
+                <div class="font-medium text-slate-800">${esc(s.consigneeName)}</div>
+                <div class="text-xs text-slate-500">${esc(s.destinationCity)}</div>
+              </td>
+              <td class="py-3 px-3">
+                <div class="text-slate-800">${esc(s.voyage)}</div>
+                <div class="text-xs text-slate-500">${esc(s.shippingDate)}</div>
+              </td>
+              <td class="py-3 px-3 text-right">
+                <div class="font-semibold text-slate-900">${fmtNum(m.totalQty)} mc</div>
+                <div class="text-xs text-slate-500">${(s.tirs || []).length} TIR</div>
+              </td>
+              <td class="py-3 px-3 text-right">
+                <div class="font-semibold text-slate-900">${fmtNum(m.netWeight)} Kg</div>
+                <div class="text-xs ${m.varianceKg === 0 ? 'text-emerald-600' : 'text-amber-600'}">Est: ${fmtNum(s.estimatedVolumeKg)} Kg (${m.realizationPct}%)</div>
+              </td>
+              <td class="py-3 px-3 text-right font-semibold text-slate-900">Rp ${fmtIdNum(m.totalPrice)}</td>
+              <td class="py-3 px-3">
+                <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${statusBadge}">${esc(stDisplay)}</span>
+                <div class="text-[11px] text-slate-500 mt-1">${isEn ? `Photos: ${photoCount}/8 • 6 Docs` : `Foto: ${photoCount}/8 • 6 Dok`}</div>
+              </td>
+              <td class="py-3 px-3">
+                <div class="flex items-center justify-center gap-1">
+                  <button type="button" onclick="openContainer('${esc(s.id)}')" class="px-2 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium cursor-pointer" title="${isEn ? 'Open & Edit' : 'Buka & Edit'}">${isEn ? 'Open' : 'Buka'}</button>
+                  <button type="button" onclick="duplicateContainer('${esc(s.id)}')" class="p-1.5 rounded border border-slate-300 hover:bg-slate-100 text-slate-700" title="Duplikat Kontainer">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="printContainerById('${esc(s.id)}')" class="p-1.5 rounded border border-emerald-300 hover:bg-emerald-50 text-emerald-700" title="Cetak 6 Dokumen">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="deleteContainer('${esc(s.id)}')" class="p-1.5 rounded border border-rose-200 hover:bg-rose-50 text-rose-600 cursor-pointer" title="${(typeof stuffingLang !== 'undefined' && stuffingLang === 'en') ? 'Delete Container' : 'Hapus Kontainer'}">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const totalReal = sumEst > 0 ? ((sumWeight / sumEst) * 100).toFixed(1) : '0.0';
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-2.5 px-3 text-xs uppercase tracking-wider">${isEn ? `TOTAL (${filtered.length} CONTAINERS)` : `TOTAL (${filtered.length} KONTAINER)`}</td>
+            <td class="py-2.5 px-3 text-right">${fmtNum(sumQty)} mc</td>
+            <td class="py-2.5 px-3 text-right">${fmtNum(sumWeight)} Kg (${totalReal}%)</td>
+            <td class="py-2.5 px-3 text-right">Rp ${fmtIdNum(sumVal)}</td>
+            <td colspan="2" class="py-2.5 px-3"></td>
+          </tr>
+        `;
+      }
+
+      renderRecapCharts(filtered);
+      lucide.createIcons();
+      loadCompanyLogos();
+    }
+
+    function renderRecapCharts(rows) {
+      const isEn = (typeof stuffingLang !== 'undefined' && stuffingLang === 'en');
+      const labels = rows.map(({ s }) => s.containerNo);
+      const estData = rows.map(({ s }) => Number(s.estimatedVolumeKg) || 0);
+      const actData = rows.map(({ m }) => m.netWeight);
+      const valData = rows.map(({ m }) => Number((m.totalPrice / 1000000).toFixed(2)));
+
+      const ctxVol = document.getElementById('recapVolumeChart');
+      if (ctxVol) {
+        if (recapVolumeChartInstance) recapVolumeChartInstance.destroy();
+        recapVolumeChartInstance = new Chart(ctxVol, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: isEn ? 'Request Est. (Kg)' : 'Estimasi Permohonan (Kg)', data: estData, backgroundColor: '#94a3b8', borderRadius: 5 },
+              { label: isEn ? 'Minutes Actual (Kg)' : 'Aktual Berita Acara (Kg)', data: actData, backgroundColor: '#0284c7', borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      const ctxVal = document.getElementById('recapValueChart');
+      if (ctxVal) {
+        if (recapValueChartInstance) recapValueChartInstance.destroy();
+        recapValueChartInstance = new Chart(ctxVal, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: isEn ? 'Invoice Value (Million IDR)' : 'Nilai Invoice (Juta Rp)', data: valData, backgroundColor: '#059669', borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+    }
+
+    function openContainer(id) {
+      state.activeId = id;
+      saveState();
+      renderShipmentSelector();
+      switchTab('editor');
+      showToast('Kontainer aktif dibuka di Input Data Terpadu');
+    }
+
+    function duplicateContainer(id) {
+      const src = state.shipments.find(x => x.id === id);
+      if (!src) return;
+      const copy = JSON.parse(JSON.stringify(src));
+      const num = state.shipments.length + 1;
+      copy.id = 'mjm-' + Date.now();
+      copy.containerNo = `${src.containerNo.slice(0, -1)}${(Number(src.containerNo.slice(-1)) + num) % 10}`;
+      copy.sealNo = `TKS.0616${10 + num}`;
+      copy.permohonanNo = `03.05${num}/PPS/MJM/XII/2026`;
+      copy.refCode = `19${num}.121226`;
+      copy.shippingStatus = 'Persiapan';
+      state.shipments.push(copy);
+      state.activeId = copy.id;
+      saveState();
+      renderShipmentSelector();
+      renderRecap();
+      showToast(`Kontainer diduplikasi menjadi ${copy.containerNo}`);
+    }
+
+    function printContainerById(id) {
+      state.activeId = id;
+      saveState();
+      renderShipmentSelector();
+      document.getElementById('btnPrintAll').click();
+    }
+
+    function saveCurrentShipmentToRecap(openRecapAfter = false) {
+      const s = getActive();
+      if (!s) return;
+      document.querySelectorAll('#view-editor [data-bind]').forEach(el => {
+        const key = el.getAttribute('data-bind');
+        if (!key) return;
+        s[key] = el.type === 'number' ? (Number(el.value) || 0) : el.value;
+      });
+      if (!state.shipments.some(x => x.id === s.id)) {
+        state.shipments.push(s);
+      }
+      state.activeId = s.id;
+      saveState();
+      renderShipmentSelector();
+      renderDashboard();
+      renderRecap();
+      renderDocs();
+      showToast((typeof stuffingLang !== 'undefined' && stuffingLang === 'en')
+        ? `Container ${s.containerNo} saved to Recapitulation`
+        : `Data kontainer ${s.containerNo} berhasil disimpan ke Rekapitulasi`);
+      if (openRecapAfter) {
+        switchTab('recap');
+      }
+    }
+
+    function deleteContainer(id) {
+      if (state.shipments.length <= 1) {
+        showToast((typeof stuffingLang !== 'undefined' && stuffingLang === 'en') ? 'At least 1 shipment must remain' : 'Minimal 1 data pengiriman harus tetap ada');
+        return;
+      }
+      const target = state.shipments.find(x => x.id === id);
+      if (!target) return;
+      const confirmMsg = (typeof stuffingLang !== 'undefined' && stuffingLang === 'en')
+        ? `Delete container ${target.containerNo} (${target.consigneeName})?`
+        : `Hapus data kontainer ${target.containerNo} (${target.consigneeName})?`;
+      if (!confirm(confirmMsg)) return;
+      state.shipments = state.shipments.filter(x => x.id !== id);
+      if (state.activeId === id) {
+        state.activeId = state.shipments[0].id;
+      }
+      saveState();
+      renderShipmentSelector();
+      renderRecap();
+      renderDashboard();
+      showToast((typeof stuffingLang !== 'undefined' && stuffingLang === 'en') ? `Container ${target.containerNo} deleted` : `Kontainer ${target.containerNo} dihapus`);
+    }
+
+    function exportRecapCsv() {
+      const headers = ['No', 'No Kontainer', 'No Seal', 'No Permohonan', 'Kode INV/PL', 'Penerima', 'Kota Tujuan', 'Kapal/Voyage', 'Tgl Berangkat', 'Status', 'Total TIR', 'Total Kemasan (mc)', 'Estimasi (Kg)', 'Aktual (Kg)', 'Realisasi (%)', 'Nilai Invoice (Rp)', 'Foto Terunggah'];
+      const lines = [headers.join(',')];
+      state.shipments.forEach((s, i) => {
+        const m = computeMetrics(s);
+        const photos = (s.photos || []).filter(Boolean).length;
+        const row = [
+          i + 1,
+          `"${s.containerNo}"`,
+          `"${s.sealNo}"`,
+          `"${s.permohonanNo}"`,
+          `"${s.refCode}"`,
+          `"${s.consigneeName}"`,
+          `"${s.destinationCity}"`,
+          `"${s.voyage}"`,
+          `"${s.shippingDate}"`,
+          `"${s.shippingStatus || 'Siap Berangkat'}"`,
+          (s.tirs || []).length,
+          m.totalQty,
+          s.estimatedVolumeKg,
+          m.netWeight,
+          m.realizationPct,
+          m.totalPrice,
+          `"${photos}/8"`
+        ];
+        lines.push(row.join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rekapitulasi_kontainer_marindo.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Rekapitulasi kontainer diekspor ke CSV');
+    }
+
+    function renderDashboard() {
+      const s = getActive();
+      const m = computeMetrics(s);
+      const isEn = (typeof stuffingLang !== 'undefined' && stuffingLang === 'en');
+
+      document.getElementById('kpiQty').textContent = `${fmtNum(m.totalQty)} mc`;
+      document.getElementById('kpiWeight').textContent = `${fmtNum(m.netWeight)} Kg`;
+      const varSign = m.varianceKg > 0 ? '+' : '';
+      document.getElementById('kpiVariance').textContent = isEn
+        ? `Realization ${m.realizationPct}% (${varSign}${fmtNum(m.varianceKg)} Kg vs est. ${fmtNum(s.estimatedVolumeKg)} Kg)`
+        : `Realisasi ${m.realizationPct}% (${varSign}${fmtNum(m.varianceKg)} Kg vs estimasi ${fmtNum(s.estimatedVolumeKg)} Kg)`;
+      document.getElementById('kpiValue').textContent = `Rp ${fmtIdNum(m.totalPrice)}`;
+      document.getElementById('kpiUnitPrice').textContent = m.sizeBreakdown.length > 1
+        ? (isEn ? `Multi-price (${m.sizeBreakdown.length} sizes)` : `Multi-harga (${m.sizeBreakdown.length} size)`)
+        : (isEn ? `Unit price Rp ${fmtIdNum(m.sizeBreakdown[0]?.unitPrice ?? s.unitPrice)} / Kg` : `Harga satuan Rp ${fmtIdNum(m.sizeBreakdown[0]?.unitPrice ?? s.unitPrice)} / Kg`);
+      document.getElementById('kpiContainer').textContent = s.containerNo;
+      document.getElementById('kpiSeal').textContent = `Seal: ${s.sealNo} • ${s.voyage}`;
+
+      const banner = document.getElementById('auditBanner');
+      const hasPhotos = (s.photos || []).filter(Boolean).length;
+      if (m.varianceKg !== 0) {
+        banner.className = 'rounded-xl p-4 border bg-amber-50 border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        banner.innerHTML = `
+          <div class="flex items-start gap-3">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+            <div>
+              <h3 class="text-sm font-bold text-amber-900">${isEn ? 'Automatic Cross-Audit: Estimated vs Actual Variance Detected' : 'Audit Silang Otomatis: Selisih Estimasi vs Aktual Terdeteksi'}</h3>
+              <p class="text-xs text-amber-800 mt-0.5">${isEn
+                ? `Request Letter estimates <strong>${fmtNum(s.estimatedVolumeKg)} Kg</strong>, while actual TIR total (Minutes, Invoice, Packing List) is <strong>${fmtNum(m.netWeight)} Kg</strong> (variance ${varSign}${fmtNum(m.varianceKg)} Kg). Container, seal, and consignee are synced across all 6 files.`
+                : `Surat Permohonan mengajukan estimasi <strong>${fmtNum(s.estimatedVolumeKg)} Kg</strong>, sedangkan hasil aktual TIR (BA, Invoice, Packing List) adalah <strong>${fmtNum(m.netWeight)} Kg</strong> (selisih ${varSign}${fmtNum(m.varianceKg)} Kg). Kontainer, segel, dan penerima sudah sinkron di seluruh 6 file.`}</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-200/70 text-amber-900 whitespace-nowrap">${isEn ? `Uploaded photos: ${hasPhotos}/8` : `Foto terunggah: ${hasPhotos}/8`}</span>
+        `;
+      } else {
+        banner.className = 'rounded-xl p-4 border bg-emerald-50 border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        banner.innerHTML = `
+          <div class="flex items-start gap-3">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+            <div>
+              <h3 class="text-sm font-bold text-emerald-900">${isEn ? 'All 6 Documents 100% Synchronized' : 'Semua 6 Dokumen 100% Sinkron'}</h3>
+              <p class="text-xs text-emerald-800 mt-0.5">${isEn
+                ? `Request estimate, Minutes actual, Invoice value, and Packing List TIR breakdown match perfectly (${fmtNum(m.netWeight)} Kg).`
+                : `Estimasi permohonan, realisasi Berita Acara, nilai Invoice, dan rincian TIR Packing List cocok sempurna (${fmtNum(m.netWeight)} Kg).`}</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-200/70 text-emerald-900 whitespace-nowrap">${isEn ? `Uploaded photos: ${hasPhotos}/8` : `Foto terunggah: ${hasPhotos}/8`}</span>
+        `;
+      }
+
+      const docsMeta = [
+        { tab: 'doc1', title: isEn ? '1. Stuffing Request Letter' : '1. Surat Permohonan Stuffing', code: s.permohonanNo, link: isEn ? `Est. ${fmtNum(s.estimatedVolumeKg)} Kg • ${s.stuffingPlanDate}` : `Estimasi ${fmtNum(s.estimatedVolumeKg)} Kg • ${s.stuffingPlanDate}` },
+        { tab: 'doc2', title: isEn ? '2. Stuffing Minutes' : '2. Berita Acara Stuffing', code: isEn ? `Quarantine: ${s.quarantineOfficer}` : `Karantina: ${s.quarantineOfficer}`, link: isEn ? `Actual ${fmtNum(m.totalQty)} mc / ${fmtNum(m.netWeight)} Kg` : `Aktual ${fmtNum(m.totalQty)} mc / ${fmtNum(m.netWeight)} Kg` },
+        { tab: 'doc3', title: isEn ? '3. Stuffing Activity Photos' : '3. Foto Kegiatan Stuffing', code: isEn ? `${hasPhotos}/8 Photos Available` : `${hasPhotos}/8 Foto Tersedia`, link: isEn ? `Container ${s.containerNo} • Seal ${s.sealNo}` : `Kontainer ${s.containerNo} • Seal ${s.sealNo}` },
+        { tab: 'doc4', title: isEn ? '4. Stuffing Declaration Letter' : '4. Surat Pernyataan Stuffing', code: `Ref: ${s.permohonanNo}`, link: isEn ? `Person in Charge: ${s.directorName}` : `Penanggung Jawab: ${s.directorName}` },
+        { tab: 'doc5', title: isEn ? '5. Commercial Invoice' : '5. Invoice Komersial', code: `No.INV/${s.refCode}`, link: `Total Rp ${fmtIdNum(m.totalPrice)}` },
+        { tab: 'doc6', title: '6. Packing List & TIR', code: `No.PL/${s.refCode}`, link: isEn ? `${(s.tirs || []).length} TIR Rows = ${fmtNum(m.totalQty)} mc` : `${(s.tirs || []).length} Susunan TIR = ${fmtNum(m.totalQty)} mc` }
+      ];
+
+      document.getElementById('docCardsGrid').innerHTML = docsMeta.map(d => `
+        <button type="button" onclick="switchTab('${d.tab}')" class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/40 transition group">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-900 group-hover:text-sky-700">${esc(d.title)}</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-sky-600"></i>
+          </div>
+          <div class="text-xs font-medium text-sky-700 mt-1">${esc(d.code)}</div>
+          <div class="text-xs text-slate-500 mt-0.5">${esc(d.link)}</div>
+        </button>
+      `).join('');
+
+      renderTirChart(s);
+    }
+
+    function renderTirChart(s) {
+      const ctx = document.getElementById('tirChart');
+      if (!ctx) return;
+      const m = computeMetrics(s);
+      const labels = m.normTirs.map((_, i) => `TIR ${i + 1}`);
+      const data = m.normTirs.map(items => items.reduce((sum, it) => sum + (Number(it.qty) || 0), 0));
+      if (tirChartInstance) {
+        tirChartInstance.destroy();
+      }
+      tirChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Jumlah Kemasan (mc)',
+            data,
+            backgroundColor: '#0284c7',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderEditor() {
+      const s = getActive();
+      const m = computeMetrics(s);
+
+      document.querySelectorAll('[data-bind]').forEach(el => {
+        const key = el.getAttribute('data-bind');
+        el.value = s[key] ?? '';
+      });
+
+      document.getElementById('editorAutoSummary').textContent = `${fmtNum(m.totalQty)} mc • ${fmtNum(m.netWeight)} Kg • Rp ${fmtIdNum(m.totalPrice)}`;
+
+      s.products = ensureProducts(s);
+      s.tirs = normalizeTirs(s);
+
+      const renderProductsTable = () => {
+        const metrics = computeMetrics(s);
+        const tbody = document.getElementById('productsTableBody');
+        tbody.innerHTML = s.products.map((p, idx) => {
+          const b = metrics.sizeBreakdown.find(x => x.productId === p.id);
+          const subQty = b ? b.qty : 0;
+          const subPrice = b ? b.totalPrice : 0;
+          return `
+            <tr>
+              <td class="py-2 px-3 text-slate-400 font-semibold">${idx + 1}</td>
+              <td class="py-2 px-2">
+                <input type="text" value="${esc(p.fishName)}" data-prod-idx="${idx}" data-prod-field="fishName" class="prod-input w-full rounded border border-slate-300 px-2 py-1 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" placeholder="Ikan Sarden Utuh Beku..." />
+              </td>
+              <td class="py-2 px-2">
+                <input type="text" value="${esc(p.desc)}" data-prod-idx="${idx}" data-prod-field="desc" class="prod-input w-full rounded border border-slate-300 px-2 py-1 text-xs font-medium focus:ring-2 focus:ring-sky-500 focus:outline-none" placeholder="IKAN SARDEN BEKU" />
+              </td>
+              <td class="py-2 px-2">
+                <input type="text" value="${esc(p.size)}" data-prod-idx="${idx}" data-prod-field="size" class="prod-input w-full rounded border border-slate-300 px-2 py-1 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" placeholder="A (10-20)" />
+              </td>
+              <td class="py-2 px-2">
+                <input type="number" min="0" value="${p.unitPrice}" data-prod-idx="${idx}" data-prod-field="unitPrice" class="prod-input w-full rounded border border-slate-300 px-2 py-1 text-xs text-right font-semibold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </td>
+              <td class="py-2 px-3 text-right">
+                <div class="font-semibold text-emerald-700">Rp ${fmtIdNum(subPrice)}</div>
+                <div class="text-[10px] text-slate-500">${fmtNum(subQty)} mc</div>
+              </td>
+              <td class="py-2 px-2 text-center">
+                ${s.products.length > 1 ? `<button type="button" data-del-prod="${idx}" class="del-prod-btn text-slate-400 hover:text-rose-600 p-1" title="Hapus Item"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.prod-input').forEach(inp => {
+          inp.addEventListener('input', e => {
+            const idx = Number(e.target.getAttribute('data-prod-idx'));
+            const field = e.target.getAttribute('data-prod-field');
+            s.products[idx][field] = field === 'unitPrice' ? (Number(e.target.value) || 0) : e.target.value;
+            saveState();
+            const updated = computeMetrics(s);
+            document.getElementById('editorAutoSummary').textContent = `${fmtNum(updated.totalQty)} mc • ${fmtNum(updated.netWeight)} Kg • Rp ${fmtIdNum(updated.totalPrice)}`;
+            renderTirGridOnly();
+          });
+        });
+
+        document.querySelectorAll('.del-prod-btn').forEach(btn => {
+          btn.addEventListener('click', e => {
+            const idx = Number(e.currentTarget.getAttribute('data-del-prod'));
+            const removedId = s.products[idx].id;
+            s.products.splice(idx, 1);
+            const fallbackId = s.products[0].id;
+            s.tirs = s.tirs.map(items => items.map(it => it.productId === removedId ? { ...it, productId: fallbackId } : it));
+            saveState();
+            renderEditor();
+            showToast('Jenis ikan / size dihapus');
+          });
+        });
+        lucide.createIcons();
+      };
+
+      const renderTirGridOnly = () => {
+        const tirGrid = document.getElementById('tirInputsGrid');
+        tirGrid.innerHTML = s.tirs.map((items, idx) => {
+          const tirSum = items.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+          const rowsHtml = items.map((it, sIdx) => {
+            const opts = s.products.map(p => `<option value="${esc(p.id)}" ${p.id === it.productId ? 'selected' : ''}>${esc(p.desc)} (${esc(p.size)})</option>`).join('');
+            return `
+              <div class="flex items-center gap-1">
+                <select data-tir-idx="${idx}" data-size-idx="${sIdx}" class="tir-prod-select w-28 rounded border border-slate-300 px-1 py-1 text-[11px] focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white" title="Pilih Jenis Ikan & Size">${opts}</select>
+                <input type="number" min="0" value="${it.qty}" data-tir-idx="${idx}" data-size-idx="${sIdx}" class="tir-qty-input flex-1 min-w-0 rounded border border-slate-300 px-1.5 py-1 text-xs text-right font-semibold focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white" title="Jumlah Kemasan (mc)" />
+                ${items.length > 1 ? `<button type="button" data-del-size-tir="${idx}" data-del-size-idx="${sIdx}" class="del-size-btn text-slate-400 hover:text-rose-600 p-0.5" title="Hapus Baris"><i data-lucide="x" class="w-3 h-3"></i></button>` : ''}
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex flex-col gap-2">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                <span class="text-xs font-bold text-slate-800">TIR ${idx + 1} <span class="text-[10px] font-medium text-sky-700">(${fmtNum(tirSum)} mc)</span></span>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-add-size-tir="${idx}" class="add-size-btn text-[10px] font-semibold text-sky-700 hover:text-sky-900 bg-sky-100 hover:bg-sky-200 px-1.5 py-0.5 rounded transition" title="Tambah Jenis/Size di TIR ini">+ Item</button>
+                  ${s.tirs.length > 1 ? `<button type="button" data-del-tir="${idx}" class="del-tir-btn text-slate-400 hover:text-rose-600 p-0.5" title="Hapus TIR"><i data-lucide="trash-2" class="w-3 h-3"></i></button>` : ''}
+                </div>
+              </div>
+              <div class="space-y-1.5">${rowsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        const refreshAllSummaries = () => {
+          const updated = computeMetrics(s);
+          document.getElementById('editorAutoSummary').textContent = `${fmtNum(updated.totalQty)} mc • ${fmtNum(updated.netWeight)} Kg • Rp ${fmtIdNum(updated.totalPrice)}`;
+          renderProductsTable();
+          renderShipmentSelector();
+        };
+
+        document.querySelectorAll('.tir-prod-select').forEach(sel => {
+          sel.addEventListener('change', e => {
+            const i = Number(e.target.getAttribute('data-tir-idx'));
+            const j = Number(e.target.getAttribute('data-size-idx'));
+            s.tirs[i][j].productId = e.target.value;
+            saveState();
+            refreshAllSummaries();
+          });
+        });
+
+        document.querySelectorAll('.tir-qty-input').forEach(inp => {
+          inp.addEventListener('input', e => {
+            const i = Number(e.target.getAttribute('data-tir-idx'));
+            const j = Number(e.target.getAttribute('data-size-idx'));
+            s.tirs[i][j].qty = Number(e.target.value) || 0;
+            saveState();
+            refreshAllSummaries();
+          });
+        });
+
+        document.querySelectorAll('.add-size-btn').forEach(btn => {
+          btn.addEventListener('click', e => {
+            const i = Number(e.currentTarget.getAttribute('data-add-size-tir'));
+            const nextProd = s.products[1] ? s.products[1].id : s.products[0].id;
+            s.tirs[i].push({ productId: nextProd, qty: 0 });
+            saveState();
+            renderEditor();
+            showToast(`Item baru ditambahkan ke TIR ${i + 1}`);
+          });
+        });
+
+        document.querySelectorAll('.del-size-btn').forEach(btn => {
+          btn.addEventListener('click', e => {
+            const i = Number(e.currentTarget.getAttribute('data-del-size-tir'));
+            const j = Number(e.currentTarget.getAttribute('data-del-size-idx'));
+            s.tirs[i].splice(j, 1);
+            saveState();
+            renderEditor();
+            showToast('Baris item dihapus & total diperbarui');
+          });
+        });
+
+        document.querySelectorAll('.del-tir-btn').forEach(btn => {
+          btn.addEventListener('click', e => {
+            const i = Number(e.currentTarget.getAttribute('data-del-tir'));
+            s.tirs.splice(i, 1);
+            saveState();
+            renderEditor();
+            showToast('Baris TIR dihapus & total diperbarui');
+          });
+        });
+        lucide.createIcons();
+      };
+
+      renderProductsTable();
+      renderTirGridOnly();
+
+      const photoGrid = document.getElementById('photoUploadGrid');
+      photoGrid.innerHTML = DEFAULT_PHOTO_LABELS.map((label, idx) => {
+        const img = s.photos && s.photos[idx];
+        return `
+          <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50 flex flex-col justify-between gap-2">
+            <div class="text-xs font-semibold text-slate-700">${esc(label)}</div>
+            ${img
+              ? `<img src="${img}" alt="${esc(label)}" class="w-full h-24 object-cover rounded border border-slate-200" />`
+              : `<div class="w-full h-24 rounded border border-dashed border-slate-300 flex items-center justify-center text-[11px] text-slate-400">Belum ada foto</div>`
+            }
+            <div class="flex items-center gap-1.5">
+              <label class="flex-1 text-center cursor-pointer bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-medium py-1 px-2 rounded">
+                ${img ? 'Ganti' : 'Pilih Foto'}
+                <input type="file" accept="image/*" data-photo-idx="${idx}" class="photo-file-input hidden" />
+              </label>
+              ${img ? `<button type="button" data-clear-photo="${idx}" class="clear-photo-btn text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded border border-rose-200">Hapus</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.photo-file-input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const idx = Number(e.target.getAttribute('data-photo-idx'));
+          const reader = new FileReader();
+          reader.onload = ev => {
+            s.photos[idx] = ev.target.result;
+            saveState();
+            renderEditor();
+            showToast(`Foto ${idx + 1} berhasil diunggah`);
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      document.querySelectorAll('.clear-photo-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const idx = Number(e.currentTarget.getAttribute('data-clear-photo'));
+          s.photos[idx] = null;
+          saveState();
+          renderEditor();
+        });
+      });
+
+      const sigGrid = document.getElementById('signaturesFormGrid');
+      if (sigGrid) {
+        const isEnSig = (typeof stuffingLang !== 'undefined' && stuffingLang === 'en');
+        sigGrid.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800 uppercase tracking-wide">${isEnSig ? '1. Head of UPI / Director' : '1. Pimpinan UPI / Direktur'}</span>
+              <span class="text-[11px] text-sky-700 font-medium">${isEnSig ? 'Documents 1, 2, 3, 4, 5, 6' : 'Dokumen 1, 2, 3, 4, 5, 6'}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">${isEnSig ? 'Signer Name' : 'Nama Penandatangan'}</label>
+                <input type="text" value="${esc(s.directorName)}" data-sig-bind="directorName" class="sig-text-input w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">${isEnSig ? 'Position / Title' : 'Jabatan'}</label>
+                <input type="text" value="${esc(s.directorTitle)}" data-sig-bind="directorTitle" class="sig-text-input w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+            </div>
+            <div class="bg-white border border-dashed border-slate-300 rounded-lg p-3 flex items-center justify-between gap-3">
+              <div class="h-16 flex-1 flex items-center justify-center bg-slate-50 rounded border border-slate-200 overflow-hidden">
+                ${s.directorSignature
+                  ? `<img src="${s.directorSignature}" alt="Preview TTD Direktur" class="h-14 max-w-full object-contain" />`
+                  : `<span class="text-[11px] text-slate-400">${isEnSig ? 'No signature yet (blank space)' : 'Belum ada TTD (ruang kosong)'}</span>`
+                }
+              </div>
+              <div class="flex flex-col gap-1.5 shrink-0">
+                <label class="cursor-pointer bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg text-center transition">
+                  ${isEnSig ? 'Upload Signature' : 'Upload TTD'}
+                  <input type="file" accept="image/*" data-sig-upload="directorSignature" class="sig-file-input hidden" />
+                </label>
+                ${s.directorSignature ? `<button type="button" data-sig-clear="directorSignature" class="sig-clear-btn text-xs text-rose-600 hover:bg-rose-50 px-3 py-1 rounded-lg border border-rose-200">${isEnSig ? 'Remove' : 'Hapus TTD'}</button>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800 uppercase tracking-wide">${isEnSig ? '2. Quarantine Officer' : '2. Petugas Karantina'}</span>
+              <span class="text-[11px] text-sky-700 font-medium">${isEnSig ? 'Documents 2 &amp; 3' : 'Dokumen 2 &amp; 3'}</span>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">${isEnSig ? 'Quarantine Officer Name' : 'Nama Petugas Karantina'}</label>
+              <input type="text" value="${esc(s.quarantineOfficer)}" data-sig-bind="quarantineOfficer" class="sig-text-input w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div class="bg-white border border-dashed border-slate-300 rounded-lg p-3 flex items-center justify-between gap-3">
+              <div class="h-16 flex-1 flex items-center justify-center bg-slate-50 rounded border border-slate-200 overflow-hidden">
+                ${s.quarantineSignature
+                  ? `<img src="${s.quarantineSignature}" alt="Preview TTD Karantina" class="h-14 max-w-full object-contain" />`
+                  : `<span class="text-[11px] text-slate-400">${isEnSig ? 'No signature yet (blank space)' : 'Belum ada TTD (ruang kosong)'}</span>`
+                }
+              </div>
+              <div class="flex flex-col gap-1.5 shrink-0">
+                <label class="cursor-pointer bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg text-center transition">
+                  ${isEnSig ? 'Upload Signature' : 'Upload TTD'}
+                  <input type="file" accept="image/*" data-sig-upload="quarantineSignature" class="sig-file-input hidden" />
+                </label>
+                ${s.quarantineSignature ? `<button type="button" data-sig-clear="quarantineSignature" class="sig-clear-btn text-xs text-rose-600 hover:bg-rose-50 px-3 py-1 rounded-lg border border-rose-200">${isEnSig ? 'Remove' : 'Hapus TTD'}</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.querySelectorAll('.sig-text-input').forEach(inp => {
+          inp.addEventListener('input', e => {
+            const field = e.target.getAttribute('data-sig-bind');
+            s[field] = e.target.value;
+            const twin = document.querySelector(`[data-bind="${field}"]`);
+            if (twin) twin.value = e.target.value;
+            saveState();
+          });
+        });
+
+        document.querySelectorAll('.sig-file-input').forEach(inp => {
+          inp.addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const key = e.target.getAttribute('data-sig-upload');
+            const reader = new FileReader();
+            reader.onload = ev => {
+              s[key] = ev.target.result;
+              saveState();
+              renderEditor();
+              showToast('Tanda tangan berhasil diunggah');
+            };
+            reader.readAsDataURL(file);
+          });
+        });
+
+        document.querySelectorAll('.sig-clear-btn').forEach(btn => {
+          btn.addEventListener('click', e => {
+            const key = e.currentTarget.getAttribute('data-sig-clear');
+            s[key] = null;
+            saveState();
+            renderEditor();
+            showToast('Tanda tangan dihapus');
+          });
+        });
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderDocs() {
+      const s = getActive();
+      const m = computeMetrics(s);
+      const area = document.getElementById('docsRenderArea');
+      const labelEl = document.getElementById('activeDocLabel');
+
+      if (state.printAllMode) {
+        area.innerHTML = translateDocumentHtmlToEn(renderDoc1(s, m) + renderDoc2(s, m) + renderDoc3(s) + renderDoc4(s) + renderDoc5(s, m) + renderDoc6(s, m));
+        if (typeof loadCompanyLogos === 'function') loadCompanyLogos();
+        appendElectronicPrintFooter();
+        return;
+      }
+
+      const isEnDoc = (typeof stuffingLang !== 'undefined' && stuffingLang === 'en');
+      const map = {
+        doc1: { title: isEnDoc ? '1. Stuffing Supervision Request Letter' : '1. Surat Permohonan Pengawasan Stuffing', html: () => renderDoc1(s, m) },
+        doc2: { title: isEnDoc ? '2. Minutes of Fishery Product Stuffing Supervision' : '2. Berita Acara Hasil Pengawasan Stuffing', html: () => renderDoc2(s, m) },
+        doc3: { title: isEnDoc ? '3. Stuffing Supervision Activity Photos' : '3. Foto Kegiatan Pengawasan Stuffing', html: () => renderDoc3(s) },
+        doc4: { title: isEnDoc ? '4. Stuffing Declaration Letter' : '4. Surat Pernyataan Stuffing', html: () => renderDoc4(s) },
+        doc5: { title: isEnDoc ? '5. Commercial Invoice' : '5. Invoice Komersial', html: () => renderDoc5(s, m) },
+        doc6: { title: isEnDoc ? '6. Packing List & Container Composition' : '6. Packing List & Komposisi Kontainer', html: () => renderDoc6(s, m) }
+      };
+
+      const item = map[state.activeTab];
+      if (item) {
+        labelEl.textContent = item.title;
+        area.innerHTML = translateDocumentHtmlToEn(item.html());
+        if (typeof loadCompanyLogos === 'function') loadCompanyLogos();
+        appendElectronicPrintFooter();
+      }
+    }
+
+    function formatWitaPrintTimestamp() {
+      const now = new Date();
+      const isEn = (typeof stuffingLang !== 'undefined' && stuffingLang === 'en');
+      const hariList = isEn
+        ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+        : ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const bulanList = isEn
+        ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+        : ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const namaHari = hariList[now.getDay()];
+      const tanggal = String(now.getDate()).padStart(2, '0');
+      const namaBulan = bulanList[now.getMonth()];
+      const tahun = now.getFullYear();
+      const jam = String(now.getHours()).padStart(2, '0');
+      const menit = String(now.getMinutes()).padStart(2, '0');
+      return isEn
+        ? `Printed on: ${namaHari}, ${tanggal} ${namaBulan} ${tahun} at ${jam}:${menit} WITA`
+        : `Dicetak pada: ${namaHari}, ${tanggal} ${namaBulan} ${tahun} Pukul ${jam}:${menit} WITA`;
+    }
+
+    function appendElectronicPrintFooter() {
+      const tsText = formatWitaPrintTimestamp();
+      document.querySelectorAll('#docsRenderArea .a4-sheet').forEach(sheet => {
+        if (sheet.querySelector('.stuffing-print-footer-bar')) return;
+        const footer = document.createElement('div');
+        footer.className = 'stuffing-print-footer-bar mt-auto pt-3 border-t border-slate-300 flex flex-col sm:flex-row items-center justify-between gap-1 text-[9.5px] text-slate-500 w-full';
+        const issuedTxt = stuffingLang === 'en'
+          ? 'This document is electronically issued by PT Marindo Jaya Maros.'
+          : 'Dokumen ini diterbitkan secara elektronik oleh PT Marindo Jaya Maros.';
+        const printedTxt = stuffingLang === 'en' ? tsText.replace('Dicetak pada:', 'Printed on:').replace('Pukul ', 'at ') : tsText;
+        footer.innerHTML = `<span>${issuedTxt}</span><span class="font-medium text-slate-600 italic">${printedTxt}</span>`;
+        sheet.appendChild(footer);
+      });
+    }
+
+    function renderShipmentSelector() {
+      const sel = document.getElementById('shipmentSelector');
+      sel.innerHTML = state.shipments.map(s => {
+        const m = computeMetrics(s);
+        return `<option value="${esc(s.id)}" ${s.id === state.activeId ? 'selected' : ''}>${esc(s.containerNo)} — ${esc(s.consigneeName)} (${fmtNum(m.totalQty)} mc)</option>`;
+      }).join('');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      state.printAllMode = false;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const t = btn.getAttribute('data-tab');
+        const isActive = t === tab;
+        btn.className = isActive
+          ? 'tab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500/25 text-white border-l-2 border-sky-400 shadow-xs transition cursor-pointer text-left'
+          : 'tab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-blue-100/75 hover:text-white hover:bg-white/10 border-l-2 border-transparent transition cursor-pointer text-left';
+      });
+      if (window.innerWidth < 1024) toggleMobileSidebar(false);
+
+      document.getElementById('view-dashboard').classList.toggle('hidden', tab !== 'dashboard');
+      document.getElementById('view-recap').classList.toggle('hidden', tab !== 'recap');
+      document.getElementById('view-editor').classList.toggle('hidden', tab !== 'editor');
+      document.getElementById('view-docs').classList.toggle('hidden', !tab.startsWith('doc'));
+
+      if (tab === 'dashboard') renderDashboard();
+      else if (tab === 'recap') renderRecap();
+      else if (tab === 'editor') renderEditor();
+      else renderDocs();
+
+      lucide.createIcons();
+    }
+
+    function initEvents() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      document.querySelectorAll('[data-bind]').forEach(el => {
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, e => {
+          const s = getActive();
+          const key = e.target.getAttribute('data-bind');
+          s[key] = e.target.type === 'number' ? (Number(e.target.value) || 0) : e.target.value;
+          saveState();
+          renderShipmentSelector();
+          if (state.activeTab === 'editor') {
+            const m = computeMetrics(s);
+            document.getElementById('editorAutoSummary').textContent = `${fmtNum(m.totalQty)} mc • ${fmtNum(m.netWeight)} Kg • Rp ${fmtIdNum(m.totalPrice)}`;
+          }
+        });
+      });
+
+      document.getElementById('shipmentSelector').addEventListener('change', e => {
+        state.activeId = e.target.value;
+        saveState();
+        switchTab(state.activeTab);
+        showToast('Berpindah ke data pengiriman terpilih');
+      });
+
+      document.getElementById('btnNewShipment').addEventListener('click', () => {
+        const base = createDefaultShipment();
+        const num = state.shipments.length + 1;
+        base.id = 'mjm-' + Date.now();
+        base.permohonanNo = `03.05${num}/PPS/MJM/XII/2026`;
+        base.refCode = `19${num}.121226`;
+        base.containerNo = `KAGU 333018${num + 3}`;
+        state.shipments.push(base);
+        state.activeId = base.id;
+        saveState();
+        renderShipmentSelector();
+        switchTab('editor');
+        showToast('Pengiriman baru dibuat (siap diedit)');
+      });
+
+      document.getElementById('btnAddProduct').addEventListener('click', () => {
+        const s = getActive();
+        s.products = ensureProducts(s);
+        const n = s.products.length + 1;
+        s.products.push({
+          id: 'p_' + Date.now(),
+          fishName: 'Ikan Layang Beku (Decapterus sp)',
+          desc: 'IKAN LAYANG BEKU',
+          size: `B (${n}0-${n + 1}0)`,
+          unitPrice: 8000
+        });
+        saveState();
+        renderEditor();
+        showToast('Jenis ikan & size baru ditambahkan ke daftar');
+      });
+
+      document.getElementById('btnAddTir').addEventListener('click', () => {
+        const s = getActive();
+        s.products = ensureProducts(s);
+        s.tirs = normalizeTirs(s);
+        s.tirs.push([{ productId: s.products[0].id, qty: 180 }]);
+        saveState();
+        renderEditor();
+        showToast('Baris TIR baru ditambahkan');
+      });
+
+      document.getElementById('btnResetDefault').addEventListener('click', () => {
+        const idx = state.shipments.findIndex(x => x.id === state.activeId);
+        if (idx >= 0) {
+          const fresh = createDefaultShipment();
+          fresh.id = state.activeId;
+          state.shipments[idx] = fresh;
+          saveState();
+          renderShipmentSelector();
+          renderEditor();
+          showToast('Data dikembalikan ke dokumen awal PT Marindo Jaya Maros');
+        }
+      });
+
+      document.getElementById('btnDeleteShipment').addEventListener('click', () => {
+        if (state.shipments.length <= 1) {
+          showToast('Minimal 1 data pengiriman harus tetap ada');
+          return;
+        }
+        state.shipments = state.shipments.filter(x => x.id !== state.activeId);
+        state.activeId = state.shipments[0].id;
+        saveState();
+        renderShipmentSelector();
+        applyStuffingTranslations();
+      switchTab('dashboard');
+        showToast('Data pengiriman dihapus');
+      });
+
+      document.getElementById('btnPullFromInvoice').addEventListener('click', () => {
+        try {
+          const raw = localStorage.getItem('mjm_invoice_draft_v1');
+          if (!raw) {
+            showToast('Belum ada draft aktif dari Invoice.html di browser ini');
+            return;
+          }
+          const d = JSON.parse(raw);
+          const s = getActive();
+          if (d.custName) s.consigneeName = d.custName;
+          if (d.custAddress) s.consigneeAddress = d.custAddress;
+          if (d.shipDestination) { s.destination = d.shipDestination; s.destinationCity = d.shipDestination; }
+          if (d.shipVoyage) s.voyage = d.shipVoyage;
+          if (d.shipNotes) {
+            const parts = String(d.shipNotes).split('/').map(x => x.trim());
+            if (parts[0]) s.containerNo = parts[0];
+            if (parts[1]) s.sealNo = parts[1];
+          }
+          if (d.invNumber) {
+            const code = String(d.invNumber).replace(/^INV\./i, '').replace(/-/g, '.');
+            if (code) s.refCode = code;
+          }
+          if (Array.isArray(d.items) && d.items.length > 0) {
+            const prods = [];
+            d.items.forEach((p, pi) => {
+              (p.variants || []).forEach((v, vi) => {
+                prods.push({
+                  id: `inv_${pi}_${vi}`,
+                  fishName: p.name || 'Produk Perikanan',
+                  desc: (p.name || 'PRODUK').toUpperCase(),
+                  size: v.spec || 'Standard',
+                  unitPrice: Number(v.price) || 0
+                });
+              });
+            });
+            if (prods.length > 0) s.products = prods;
+          }
+          if (Array.isArray(d.containerStowageRows) && d.containerStowageRows.length > 0) {
+            s.tirs = d.containerStowageRows.map(r => {
+              const matched = s.products.find(p => p.size === r.size) || s.products[0];
+              return [{ productId: matched.id, qty: Number(r.jumlah) || 0 }];
+            });
+          }
+          saveState();
+          renderShipmentSelector();
+          switchTab(state.activeTab);
+          showToast('Data berhasil disinkronkan dari Invoice.html');
+        } catch (err) {
+          showToast('Gagal membaca draft Invoice.html');
+        }
+      });
+
+      document.getElementById('btnPushToInvoice').addEventListener('click', () => {
+        try {
+          const s = getActive();
+          const m = computeMetrics(s);
+          const raw = localStorage.getItem('mjm_invoice_draft_v1');
+          const draft = raw ? JSON.parse(raw) : {};
+          draft.invNumber = `INV.${String(s.refCode || '191.111226').replace(/\./g, '-')}`;
+          draft.custName = s.consigneeName;
+          draft.custAddress = s.consigneeAddress;
+          draft.shipDestination = s.destinationCity || s.destination;
+          draft.shipVoyage = s.voyage;
+          draft.shipNotes = `${s.containerNo} / ${s.sealNo}`;
+          draft.items = m.sizeBreakdown.map((b, idx) => ({
+            id: idx + 1,
+            name: b.desc,
+            variants: [{
+              id: (idx + 1) * 100,
+              spec: b.size,
+              qty: b.qty,
+              unit: 'Box',
+              mcNet: Number(s.netPerMc) || 10,
+              grossWeight: b.grossWeight,
+              price: b.unitPrice
+            }]
+          }));
+          draft.containerStowageRows = [];
+          m.normTirs.forEach((items, tIdx) => {
+            items.forEach((it, sIdx) => {
+              const p = m.products.find(x => x.id === it.productId) || m.products[0];
+              draft.containerStowageRows.push({
+                id: tIdx * 100 + sIdx + 1,
+                tier: `Tier ${tIdx + 1}`,
+                productName: p.desc,
+                size: p.size,
+                jumlah: it.qty,
+                unit: 'Box'
+              });
+            });
+          });
+          localStorage.setItem('mjm_invoice_draft_v1', JSON.stringify(draft));
+          showToast('Data berhasil dikirim ke draft Invoice.html');
+        } catch (err) {
+          showToast('Gagal mengirim ke draft Invoice.html');
+        }
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const s = getActive();
+        const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `stuffing_${s.containerNo.replace(/\s+/g, '_')}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('File JSON berhasil diekspor');
+      });
+
+      document.getElementById('inputImportJson').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed.companyName || !Array.isArray(parsed.tirs)) {
+              showToast('Format JSON tidak valid');
+              return;
+            }
+            parsed.id = 'mjm-' + Date.now();
+            state.shipments.push(parsed);
+            state.activeId = parsed.id;
+            saveState();
+            renderShipmentSelector();
+            switchTab('dashboard');
+            showToast('Data pengiriman berhasil diimpor');
+          } catch (err) {
+            showToast('Gagal membaca file JSON');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      let isStuffingPrintInProgress = false;
+      function printStuffingDocuments(printAll) {
+        if (isStuffingPrintInProgress) return;
+        isStuffingPrintInProgress = true;
+        state.printAllMode = Boolean(printAll);
+        if (printAll) {
+          document.getElementById('view-dashboard').classList.add('hidden');
+          document.getElementById('view-recap').classList.add('hidden');
+          document.getElementById('view-editor').classList.add('hidden');
+          document.getElementById('view-docs').classList.remove('hidden');
+          renderDocs();
+          document.getElementById('activeDocLabel').textContent = 'Semua 6 Dokumen Terintegrasi (Siap Cetak F4)';
+        } else {
+          if (!state.activeTab || !state.activeTab.startsWith('doc')) {
+            switchTab('doc1');
+          } else {
+            renderDocs();
+          }
+        }
+        setTimeout(() => {
+          try {
+            window.print();
+          } finally {
+            setTimeout(() => { isStuffingPrintInProgress = false; }, 300);
+          }
+        }, 120);
+      }
+
+      document.getElementById('btnPrintCurrent').addEventListener('click', () => printStuffingDocuments(false));
+
+      document.getElementById('recapSearch').addEventListener('input', renderRecap);
+      document.getElementById('recapStatusFilter').addEventListener('change', renderRecap);
+      document.getElementById('btnRecapAddContainer').addEventListener('click', () => document.getElementById('btnNewShipment').click());
+      document.getElementById('btnExportCsv').addEventListener('click', exportRecapCsv);
+
+      document.getElementById('btnPrintAll').addEventListener('click', () => printStuffingDocuments(true));
+    }
+
+    window.onload = () => {
+      loadState();
+      renderShipmentSelector();
+      initEvents();
+      switchTab('dashboard');
+    };
+  
+    function closeLogoutModal() {
+      const m = document.getElementById('logoutConfirmModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    document.getElementById('btnLogoutStuffing')?.addEventListener('click', () => {
+      const m = document.getElementById('logoutConfirmModal');
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (window.lucide) window.lucide.createIcons();
+    });
+    document.getElementById('btnConfirmLogoutStuffing')?.addEventListener('click', () => {
+      try {
+        sessionStorage.removeItem('mjm_auth_session_active_v1');
+        sessionStorage.removeItem('mjm_auth_user_label');
+      } catch (e) {}
+      (function(){var d=location.hostname.endsWith('marindojayamaros.com')?'; Domain=.marindojayamaros.com':'';var s=location.protocol==='https:'?'; Secure':'';document.cookie='mjm_portal_auth=; Path=/'+d+'; Max-Age=0; SameSite=Lax'+s;})(); window.location.replace('https://portal.marindojayamaros.com/?action=logout&target=stuffing');
+    });
+
+    function stepDocumentTab(delta) {
+      const order = ['doc1', 'doc2', 'doc3', 'doc4', 'doc5', 'doc6'];
+      const curIdx = order.indexOf(state.activeTab);
+      if (curIdx === -1) {
+        switchTab('doc1');
+        return;
+      }
+      const nextIdx = (curIdx + delta + order.length) % order.length;
+      switchTab(order[nextIdx]);
+    }
+
+    function toggleMobileSidebar(forceOpen) {
+      const sb = document.getElementById('appSidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      if (!sb || !bd) return;
+      const open = typeof forceOpen === 'boolean' ? forceOpen : sb.classList.contains('-translate-x-full');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+    function toggleSidebarVisibility(forceShow) {
+      const sb = document.getElementById('appSidebar');
+      if (!sb) return;
+      if (window.innerWidth < 1024) {
+        toggleMobileSidebar(forceShow);
+        return;
+      }
+      const isHidden = sb.classList.contains('lg:hidden');
+      const shouldShow = typeof forceShow === 'boolean' ? forceShow : isHidden;
+      if (shouldShow) {
+        sb.classList.remove('lg:hidden');
+        try { localStorage.setItem('mjm_sidebar_hidden_v1', '0'); } catch (e) {}
+      } else {
+        sb.classList.add('lg:hidden');
+        try { localStorage.setItem('mjm_sidebar_hidden_v1', '1'); } catch (e) {}
+      }
+    }
+    (function restoreSidebarState() {
+      try {
+        if (window.innerWidth >= 1024 && localStorage.getItem('mjm_sidebar_hidden_v1') === '1') {
+          document.getElementById('appSidebar')?.classList.add('lg:hidden');
+        }
+      } catch (e) {}
+    })();
+    (function syncSidebarUserLabel() {
+      try {
+        const lbl = sessionStorage.getItem('mjm_auth_user_label');
+        if (lbl) {
+          const nameEl = document.getElementById('sidebarUserName');
+          const avEl = document.getElementById('sidebarUserAvatar');
+          if (nameEl) nameEl.textContent = lbl;
+          if (avEl) avEl.textContent = lbl.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'MJ';
+        }
+      } catch (e) {}
+    })();
+
+    function loadCompanyLogos() {
+      document.querySelectorAll('img[data-company-logo]').forEach(img => {
+        if (img.dataset.logoBound === '1') return;
+        img.dataset.logoBound = '1';
+        const srcPath = img.getAttribute('data-company-logo');
+        if (!srcPath) return;
+        img.onload = () => {
+          img.classList.remove('hidden');
+          if (img.nextElementSibling) img.nextElementSibling.classList.add('hidden');
+        };
+        img.onerror = () => {
+          img.classList.add('hidden');
+          if (img.nextElementSibling) img.nextElementSibling.classList.remove('hidden');
+        };
+        img.src = srcPath;
+      });
+    }
+
+    loadCompanyLogos();
+
+    let stuffingLang = localStorage.getItem('mjm_landing_lang') === 'en' ? 'en' : 'id';
+    const STF_I18N = {
+      id: {
+        nav_main: 'Utama',
+        tab_dashboard: 'Dashboard & Sinkronisasi',
+        tab_recap: 'Rekapitulasi Kontainer',
+        tab_editor: 'Input Data Terpadu',
+        nav_docs: 'Dokumen Stuffing (6 File)',
+        tab_doc1: '1. Surat Permohonan',
+        tab_doc2: '2. Berita Acara',
+        tab_doc3: '3. Foto Kegiatan',
+        tab_doc4: '4. Surat Pernyataan',
+        nav_portal: 'Portal Terintegrasi',
+        nav_invoice: 'Sistem Invoice & Billing',
+        nav_home: 'Beranda Perusahaan',
+        btn_logout: 'Keluar dari Sistem',
+        btn_new: 'Baru',
+        btn_pull_inv: 'Tarik Invoice',
+        btn_push_inv: 'Kirim Invoice',
+        btn_print_all: 'Cetak Semua (6 File)',
+        btn_print_short: 'Cetak',
+        recap_sub: 'Pantau realisasi volume, nilai invoice, status pengiriman, dan kelengkapan 6 dokumen tiap kontainer.',
+        chart_vol_title: 'Perbandingan Volume Estimasi vs Aktual (Kg)',
+        chart_vol_sub: 'Memantau selisih muatan antara Surat Permohonan dan Berita Acara per kontainer.',
+        chart_val_title: 'Nilai Invoice Per Kontainer (Juta Rp)',
+        chart_val_sub: 'Kontribusi nilai pengiriman masing-masing kontainer.',
+        kpi_qty: 'Total Kemasan (TIR 1–10)',
+        kpi_weight: 'Berat Bersih Aktual',
+        kpi_value: 'Nilai Total Invoice',
+        kpi_container: 'Kontainer & Segel',
+        dash_map_title: 'Peta Integrasi Antar-File (6 Dokumen)',
+        dash_chart_title: 'Distribusi Komposisi TIR',
+        recap_table_title: 'Tabel Rekapitulasi Per Kontainer',
+        editor_title: 'Input Data Terpadu (Single Source of Truth)',
+        badge_synced: 'Tersinkronisasi',
+        btn_edit_data: 'Edit Data',
+        btn_print_pdf: 'Cetak / Simpan PDF',
+        kpi_qty_sub: 'Tersinkron ke BA, Invoice & Packing List',
+        dash_map_sub: 'Setiap perubahan di Input Data Terpadu otomatis memperbarui seluruh dokumen berikut.',
+        dash_edit_master: 'Edit Data Master →',
+        dash_chart_sub: 'Jumlah kemasan (mc) per susunan TIR dalam kontainer.',
+        recap_kpi_1: 'TOTAL KONTAINER',
+        recap_kpi_2: 'AKUMULASI KEMASAN',
+        recap_kpi_3: 'AKUMULASI BERAT AKTUAL',
+        recap_kpi_4: 'TOTAL NILAI INVOICE',
+        recap_kpi_4_sub: 'Akumulasi seluruh pengiriman',
+        recap_search_ph: 'Cari No. Kontainer / Penerima / Tujuan...',
+        recap_all_status: 'Semua Status',
+        recap_add_btn: 'Tambah Kontainer',
+        recap_csv_btn: 'Ekspor CSV (Excel)',
+        recap_json_exp: 'Ekspor JSON',
+        recap_json_imp: 'Impor JSON',
+        th_container: 'Kontainer & Seal',
+        th_consignee: 'Penerima & Tujuan',
+        th_voyage: 'Kapal / Tgl Berangkat',
+        th_qty: 'Kemasan',
+        th_weight: 'Aktual / Estimasi',
+        th_value: 'Nilai Invoice',
+        th_status: 'Status & Foto',
+        th_action: 'Aksi',
+        editor_sub: 'Ubah data di sini untuk memperbarui Surat Permohonan, Berita Acara, Foto Kegiatan, Pernyataan, Invoice, dan Packing List secara otomatis.',
+        btn_reset_default: 'Reset Data Awal',
+        btn_save_recap: 'Simpan',
+        btn_save_to_recap: 'Simpan ke Rekap',
+        btn_delete_ship: 'Hapus Pengiriman',
+        jump_to: 'Lompat ke:',
+        sec_a_pill: 'A. Perusahaan',
+        sec_b_pill: 'B. Logistik & Penerima',
+        sec_c_pill: 'C. Nomor & Tanggal',
+        sec_d_pill: 'D. Komoditas & TIR',
+        sec_e_pill: 'E. Foto Kegiatan',
+        sec_f_pill: 'F. Penandatangan & TTD',
+        logout_title: 'Keluar dari Sistem Stuffing?',
+        logout_desc: 'Sesi login Anda akan diakhiri dan Anda akan diarahkan kembali ke halaman Login.',
+        btn_cancel: 'Batal',
+        sec_f_title: 'Form Penandatangan & Upload Tanda Tangan (TTD)',
+        sec_f_sub: 'Unggah gambar tanda tangan (disarankan PNG transparan atau berlatar putih) untuk ditampilkan otomatis pada seluruh dokumen terkait.',
+        btn_confirm_logout: 'Ya, Keluar'
+      },
+      en: {
+        nav_main: 'Main Menu',
+        tab_dashboard: 'Dashboard & Sync',
+        tab_recap: 'Container Recap',
+        tab_editor: 'Integrated Data Input',
+        nav_docs: 'Stuffing Documents (6 Files)',
+        tab_doc1: '1. Stuffing Request',
+        tab_doc2: '2. Stuffing Minutes',
+        tab_doc3: '3. Activity Photos',
+        tab_doc4: '4. Declaration Letter',
+        nav_portal: 'Integrated Portal',
+        nav_invoice: 'Invoice & Billing System',
+        nav_home: 'Company Home',
+        btn_logout: 'Sign Out',
+        btn_new: 'New',
+        btn_pull_inv: 'Pull Invoice',
+        btn_push_inv: 'Push Invoice',
+        btn_print_all: 'Print All (6 Files)',
+        btn_print_short: 'Print',
+        recap_sub: 'Monitor volume realization, invoice value, shipment status, and completeness of 6 documents per container.',
+        chart_vol_title: 'Estimated vs Actual Volume Comparison (Kg)',
+        chart_vol_sub: 'Tracks cargo variance between Request Letter and Stuffing Minutes per container.',
+        chart_val_title: 'Invoice Value Per Container (Million IDR)',
+        chart_val_sub: 'Revenue contribution of each container shipment.',
+        kpi_qty: 'Total Packages (TIR 1–10)',
+        kpi_weight: 'Actual Net Weight',
+        kpi_value: 'Total Invoice Value',
+        kpi_container: 'Container & Seal',
+        dash_map_title: 'Cross-Document Integration Map (6 Files)',
+        dash_chart_title: 'TIR Composition Distribution',
+        recap_table_title: 'Per-Container Recapitulation Table',
+        editor_title: 'Integrated Data Input (Single Source of Truth)',
+        badge_synced: 'Synchronized',
+        btn_edit_data: 'Edit Data',
+        btn_print_pdf: 'Print / Save PDF',
+        kpi_qty_sub: 'Synced to Minutes, Invoice & Packing List',
+        dash_map_sub: 'Every change in Integrated Data Input automatically updates all documents below.',
+        dash_edit_master: 'Edit Master Data →',
+        dash_chart_sub: 'Package count (mc) per container TIR row.',
+        recap_kpi_1: 'TOTAL CONTAINERS',
+        recap_kpi_2: 'TOTAL PACKAGES',
+        recap_kpi_3: 'TOTAL ACTUAL WEIGHT',
+        recap_kpi_4: 'TOTAL INVOICE VALUE',
+        recap_kpi_4_sub: 'Accumulated across all shipments',
+        recap_search_ph: 'Search Container No. / Consignee / Destination...',
+        recap_all_status: 'All Statuses',
+        recap_add_btn: 'Add Container',
+        recap_csv_btn: 'Export CSV (Excel)',
+        recap_json_exp: 'Export JSON',
+        recap_json_imp: 'Import JSON',
+        th_container: 'Container & Seal',
+        th_consignee: 'Consignee & Destination',
+        th_voyage: 'Vessel / Departure Date',
+        th_qty: 'Packages',
+        th_weight: 'Actual / Est.',
+        th_value: 'Invoice Value',
+        th_status: 'Status & Photos',
+        th_action: 'Actions',
+        editor_sub: 'Edit data here to automatically update Request Letter, Minutes, Activity Photos, Declaration, Invoice, and Packing List.',
+        btn_reset_default: 'Reset Default',
+        btn_save_recap: 'Save',
+        btn_save_to_recap: 'Save to Recap',
+        btn_delete_ship: 'Delete Shipment',
+        jump_to: 'Jump to:',
+        sec_a_pill: 'A. Company',
+        sec_b_pill: 'B. Logistics & Buyer',
+        sec_c_pill: 'C. Numbers & Dates',
+        sec_d_pill: 'D. Commodity & TIR',
+        sec_e_pill: 'E. Activity Photos',
+        sec_f_pill: 'F. Signers & Signature',
+        logout_title: 'Sign Out of Stuffing System?',
+        logout_desc: 'Your active login session will end and you will be redirected back to the Login page.',
+        btn_cancel: 'Cancel',
+        sec_f_title: 'Signers & Signature Upload Form',
+        sec_f_sub: 'Upload signature images (transparent PNG or white background recommended) to automatically display across all related documents.',
+        btn_confirm_logout: 'Yes, Sign Out'
+      }
+    };
+
+    function applyStuffingTranslations() {
+      const dict = STF_I18N[stuffingLang] || STF_I18N.id;
+      document.querySelectorAll('[data-stf-i18n]').forEach(el => {
+        const key = el.getAttribute('data-stf-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('[data-stf-ph]').forEach(el => {
+        const key = el.getAttribute('data-stf-ph');
+        if (dict[key]) el.placeholder = dict[key];
+      });
+      document.querySelectorAll('.stf-lang-btn').forEach(btn => {
+        const active = btn.getAttribute('data-stf-lang') === stuffingLang;
+        btn.className = active
+          ? 'stf-lang-btn px-2.5 h-7 rounded-lg bg-sky-700 text-white shadow-2xs transition cursor-pointer'
+          : 'stf-lang-btn px-2.5 h-7 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      });
+      if (state && state.activeTab === 'dashboard' && typeof renderDashboard === 'function') {
+        renderDashboard();
+      }
+      if (state && state.activeTab === 'recap' && typeof renderRecap === 'function') {
+        renderRecap();
+      }
+      if (state && state.activeTab === 'editor' && typeof renderEditor === 'function') {
+        renderEditor();
+      }
+      if (state && state.activeTab && state.activeTab.startsWith('doc')) {
+        renderDocs();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setStuffingLanguage(lang) {
+      stuffingLang = lang === 'en' ? 'en' : 'id';
+      try { localStorage.setItem('mjm_landing_lang', stuffingLang); } catch (e) {}
+      applyStuffingTranslations();
+      showToast(stuffingLang === 'en' ? 'Language switched to English (EN)' : 'Bahasa diubah ke Indonesia (ID)');
+    }
+
+    function translateDocumentHtmlToEn(html) {
+      if (stuffingLang !== 'en') return html;
+      const pairs = [
+        ['PERMOHONAN STUFFING', 'STUFFING REQUEST'],
+        ['BERITA ACARA STUFFING', 'STUFFING MINUTES'],
+        ['FOTO KEGIATAN STUFFING', 'STUFFING ACTIVITY PHOTOS'],
+        ['SURAT PERNYATAAN STUFFING', 'STUFFING DECLARATION'],
+        ['No. Surat', 'Letter No.'],
+        ['Lampiran', 'Attachment'],
+        ['Perihal', 'Subject'],
+        ['Permohonan Pengawasan Stuffing', 'Request for Stuffing Supervision'],
+        ['Kepada Yth.', 'To:'],
+        ['Di Tempat', 'At Place'],
+        ['Dengan hormat,', 'Sincerely,'],
+        ['Bersama surat ini kami sampaikan permohonan pengawasan kegiatan stuffing produk perikanan', 'Herewith we submit a request for supervision of fishery product stuffing activities'],
+        ['Hari / Tanggal', 'Day / Date'],
+        ['Waktu', 'Time'],
+        ['Lokasi Stuffing', 'Stuffing Location'],
+        ['Jenis Produk / Komoditas', 'Product / Commodity Type'],
+        ['Estimasi Tonase', 'Estimated Tonnage'],
+        ['Tujuan Pengiriman', 'Destination'],
+        ['Nomor Kontainer', 'Container Number'],
+        ['Nomor Segel', 'Seal Number'],
+        ['Kontak Lapangan', 'Field Contact'],
+        ['Demikian permohonan ini kami sampaikan, atas perhatian dan kerja samanya kami ucapkan terima kasih.', 'Thank you for your attention and cooperation regarding this request.'],
+        ['BERITA ACARA HASIL PENGAWASAN STUFFING', 'MINUTES OF STUFFING SUPERVISION'],
+        ['Yang bertanda tangan di bawah ini:', 'The undersigned below:'],
+        ['Petugas Karantina', 'Quarantine Officer'],
+        ['DIREKTUR', 'DIRECTOR'],
+        ['DOKUMENTASI KEGIATAN PENGAWASAN STUFFING', 'STUFFING SUPERVISION PHOTO DOCUMENTATION'],
+        ['SURAT PERNYATAAN', 'DECLARATION LETTER'],
+        ['Menyatakan bahwa:', 'Hereby declare that:'],
+        ['Demikian surat pernyataan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.', 'This declaration letter is made truthfully to be used accordingly.'],
+        ['Tanggal Invoice', 'Invoice Date'],
+        ['Pembeli / Penerima', 'Buyer / Consignee'],
+        ['Pelabuhan Muat', 'Port of Loading'],
+        ['Pelabuhan Tujuan', 'Port of Destination'],
+        ['Nama Kapal / Voyage', 'Vessel / Voyage'],
+        ['Harga Satuan', 'Unit Price'],
+        ['Jumlah', 'Amount'],
+        ['Total Tagihan', 'Grand Total'],
+        ['Tanggal Muat / Berangkat', 'Shipping Date'],
+        ['Berat Bersih', 'Net Weight'],
+        ['Berat Kotor', 'Gross Weight'],
+        ['Total Kemasan', 'Total Cartons'],
+        ['Keterangan', 'Remarks'],
+        ['Berhubung Perusahaan kami akan melakukan Loading / Stuffing, maka bersama ini kami mengajukan Permohonan untuk dilakukan Pengawasan Stuffing pada Perusahaan kami :', 'Whereas our company will carry out Loading / Stuffing, we hereby submit a Request for Stuffing Supervision at our company:'],
+        ['Demikian Permohonan kami, atas bantuannya kami ucapkan terima kasih.', 'Thank you for your assistance and cooperation regarding this request.'],
+        ['HASIL PENGAWASAN STUFFING DOMESTIK PRODUK PERIKANAN', 'DOMESTIC FISHERY PRODUCT STUFFING SUPERVISION REPORT'],
+        ['DATA HASIL PENGAWASAN', 'SUPERVISION RESULT DATA'],
+        ['Dengan ini kami menyatakan pada hari', 'We hereby declare on'],
+        ['Demikian berita acara ini kami buat berdasarkan data yang ada.', 'Thus these minutes are made based on the existing data.'],
+        ['FOTO PENGAWASAN STUFFING', 'STUFFING SUPERVISION PHOTOS'],
+        ['KOMPOSISI KONTAINER', 'CONTAINER COMPOSITION'],
+        ['Jumlah dan jenis produk yang akan dilalulintaskan sesuai dengan permohonan pengawasan stuffing dengan nomor', 'The quantity and type of products to be transported correspond to stuffing supervision request number'],
+        ['Bersedia melampirkan dokumen persyaratan terkait jika produk yang akan dilalulintaskan termasuk dalam jenis yang dibatasi/diatur pengeluarannya.', 'Willing to attach required supporting documents if the products transported fall under regulated or restricted categories.'],
+        ['Bila dikemudian hari, kami terbukti melanggar surat pernyataan ini, maka kami bersedia menerima sanksi sesuai dengan ketentuan yang berlaku.', 'If in the future we are proven to have violated this declaration letter, we are willing to accept sanctions in accordance with applicable regulations.'],
+        ['Demikian surat pernyataan ini kami buat dengan sebenar-benarnya untuk dipergunakan sebagaimana mestinya.', 'This declaration letter is made truthfully to be used accordingly.'],
+        ['Dengan ini menyatakan bahwa :', 'Hereby declare that:'],
+        ['Hari/ Tanggal Stuffing', 'Stuffing Day / Date'],
+        ['Jam Stuffing', 'Stuffing Time'],
+        ['Alamat Stuffing', 'Stuffing Address'],
+        ['Daerah Tujuan', 'Destination Area'],
+        ['Nama Penerima', 'Consignee Name'],
+        ['Nama Perusahaan', 'Company Name'],
+        ['Nomor Surat', 'Letter Number'],
+        ['No. kontak', 'Contact No.'],
+        ['Komoditi', 'Commodity'],
+        ['Di - Tempat', 'At Place'],
+        ['Kepada Yth :', 'To:'],
+        ['Kepada Yth,', 'To:'],
+        ['BERITA ACARA', 'STUFFING MINUTES'],
+        ['Terbilang:', 'In Words:'],
+        ['Total Kemasan', 'Total Packages'],
+        ['Total Berat Bersih', 'Total Net Weight'],
+        ['Total Berat Kotor', 'Total Gross Weight'],
+        ['Jabatan', 'Position'],
+        ['Alamat', 'Address'],
+        ['No. HP', 'Phone No.'],
+        ['Nama', 'Name'],
+        ['Telp/WA:', 'Phone/WA:'],
+        ['PERMOHONAN PENGAWASAN STUFFING', 'REQUEST FOR STUFFING SUPERVISION'],
+        ['PERMOHONAN', 'REQUEST LETTER'],
+        ['DOKUMENTASI', 'DOCUMENTATION'],
+        ['PERNYATAAN', 'DECLARATION'],
+        ['URAIAN DATA', 'DATA DESCRIPTION'],
+        ['KETERANGAN', 'DETAILS'],
+        ['No. Kontainer', 'Container No.'],
+        ['Hormat Kami', 'Sincerely,'],
+        ['PARAMETER PEMERIKSAAN', 'INSPECTION PARAMETERS'],
+        ['telah dilaksanakan kegiatan stuffing / pemeriksaan produk perikanan dengan data dan informasi produk sebagai berikut :', 'fishery product stuffing / inspection activities have been carried out with the following product data and information:'],
+        ['a. Nama Perusahaan UPL / UPLR', 'a. UPL / UPLR Company Name'],
+        ['b. Alamat', 'b. Address'],
+        ['a. Jenis Produk', 'a. Product Type'],
+        ['b. Volume', 'b. Volume'],
+        ['c. Jumlah Kemasan', 'c. Package Quantity'],
+        ['a. Nama Penerima', 'a. Consignee Name'],
+        ['Tanggal Stuffing / Pemeriksaan', 'Stuffing / Inspection Date'],
+        ['a. Tanggal / Waktu', 'a. Date / Time'],
+        ['b. Nomor Kontainer / Seal', 'b. Container / Seal Number'],
+        ['Perkiraan Tanggal Berangkat', 'Estimated Departure Date'],
+        ['Mengetahui', 'Acknowledged by,'],
+        ['Pimpinan UPI', 'Head of Processing Unit (UPI)'],
+        ['Kontainer:', 'Container:'],
+        ['Unggah di Input Data', 'Upload in Data Input'],
+        ['1. Kondisi Kontainer Kosong', '1. Empty Container Condition'],
+        ['2. Pemeriksaan Sampel Produk', '2. Product Sample Inspection'],
+        ['3. Proses Muat Awal', '3. Initial Loading Process'],
+        ['4. Penataan Susunan TIR', '4. TIR Stacking Arrangement'],
+        ['5. Proses Stuffing Lanjutan', '5. Continued Stuffing Process'],
+        ['6. Kontainer Terisi Penuh', '6. Fully Loaded Container'],
+        ['7. Pemasangan Segel Karantina', '7. Quarantine Seal Installation'],
+        ['8. Pintu Kontainer & Nomor Unit', '8. Container Door & Unit Number'],
+        ['Saya yang bertanda tangan dibawah ini :', 'I, the undersigned below:'],
+        ['Jabatan / Posisi', 'Position / Title'],
+        ['Tempat/Tgl Lahir', 'Place / Date of Birth'],
+        ['dan permohonan penerbitan HC (PTK) yang disampaikan oleh pihak UPI/UPRL kepada BBKHIT Sulawesi Selatan.', 'and the Health Certificate (HC / PTK) issuance request submitted by UPI/UPRL to BBKHIT South Sulawesi.'],
+        ['Produk hasil perikanan yang akan dilalulintaskan tidak termasuk yang dilindungi.', 'The fishery products to be transported do not include protected species.'],
+        ['Yang membuat pernyataan,', 'Declared by,'],
+        ['>Direktur<', '>Director<']
+      ];
+      pairs.sort((a, b) => b[0].length - a[0].length);
+      let out = html;
+      for (const [idStr, enStr] of pairs) {
+        out = out.split(idStr).join(enStr);
+      }
+      const dateWords = [
+        [/\bMinggu\b/g, 'Sunday'], [/\bSenin\b/g, 'Monday'], [/\bSelasa\b/g, 'Tuesday'],
+        [/\bRabu\b/g, 'Wednesday'], [/\bKamis\b/g, 'Thursday'], [/\bJumat\b/g, 'Friday'], [/\bSabtu\b/g, 'Saturday'],
+        [/\bJanuari\b/g, 'January'], [/\bFebruari\b/g, 'February'], [/\bMaret\b/g, 'March'],
+        [/\bMei\b/g, 'May'], [/\bJuni\b/g, 'June'], [/\bJuli\b/g, 'July'],
+        [/\bAgustus\b/g, 'August'], [/\bOktober\b/g, 'October'], [/\bDesember\b/g, 'December']
+      ];
+      for (const [re, rep] of dateWords) {
+        out = out.replace(re, rep);
+      }
+      return out;
+    }
+</script>
+
+  <!-- Modal Konfirmasi Keluar -->
+  <div id="logoutConfirmModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" onclick="if(event.target===this) closeLogoutModal()">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 p-5">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="log-out" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 data-stf-i18n="logout_title" class="text-sm font-bold text-slate-900">Keluar dari Sistem Stuffing?</h3>
+          <p data-stf-i18n="logout_desc" class="text-xs text-slate-600 mt-1 leading-relaxed">Sesi login Anda akan diakhiri dan Anda akan diarahkan kembali ke halaman Login.</p>
+        </div>
+      </div>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeLogoutModal()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer" data-stf-i18n="btn_cancel">Batal</button>
+        <button type="button" id="btnConfirmLogoutStuffing" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition cursor-pointer" data-stf-i18n="btn_confirm_logout">Ya, Keluar</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
