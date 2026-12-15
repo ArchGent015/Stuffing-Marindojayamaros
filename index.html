@@ -252,14 +252,14 @@
       <!-- Group: Portal & Integrasi -->
       <div class="space-y-1">
         <p data-stf-i18n="nav_portal" class="px-3 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Portal Terintegrasi</p>
-        <button type="button" onclick="window.location.href='Invoice.html'" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer">
+        <button type="button" onclick="navigateStuffingPortal('https://invoice.marindojayamaros.com/')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer">
           <span class="flex items-center gap-2.5 truncate">
             <i data-lucide="landmark" class="w-4 h-4 shrink-0 text-sky-300"></i>
             <span data-stf-i18n="nav_invoice" class="truncate">Sistem Invoice &amp; Billing</span>
           </span>
           <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60"></i>
         </button>
-        <button type="button" onclick="window.location.href='index.html'" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer">
+        <button type="button" onclick="(function(){try{sessionStorage.removeItem('mjm_auth_session_active_v1');sessionStorage.removeItem('mjm_auth_user_label');localStorage.removeItem('mjm_auth_session_active_v1');}catch(e){}var s=location.protocol==='https:'?'; Secure':'';document.cookie='mjm_portal_auth=; Path=/; Max-Age=0; SameSite=Lax'+s;if(location.hostname.endsWith('marindojayamaros.com')){document.cookie='mjm_portal_auth=; Path=/; Domain=.marindojayamaros.com; Max-Age=0; SameSite=Lax'+s;}})(); window.location.href='https://marindojayamaros.com/index.html'" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer">
           <span class="flex items-center gap-2.5 truncate">
             <i data-lucide="home" class="w-4 h-4 shrink-0 text-emerald-300"></i>
             <span data-stf-i18n="nav_home" class="truncate">Beranda Perusahaan</span>
@@ -2575,6 +2575,22 @@
       switchTab('dashboard');
     };
   
+    function navigateStuffingPortal(targetUrl) {
+      try {
+        const lbl = sessionStorage.getItem('mjm_auth_user_label') || '';
+        const sec = location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `mjm_portal_auth=1; Path=/; Max-Age=28800; SameSite=Lax${sec}`;
+        if (location.hostname.endsWith('marindojayamaros.com')) {
+          document.cookie = `mjm_portal_auth=1; Path=/; Domain=.marindojayamaros.com; Max-Age=28800; SameSite=Lax${sec}`;
+        }
+        if (/^https:\/\/invoice\.marindojayamaros\.com/i.test(targetUrl)) {
+          const sep = targetUrl.includes('?') ? '&' : '?';
+          const exp = Date.now() + 300000;
+          targetUrl = `${targetUrl}${sep}mjm_handoff=1&mjm_exp=${exp}&mjm_user=${encodeURIComponent(lbl)}#mjm_auth=1`;
+        }
+      } catch (e) {}
+      window.location.href = targetUrl;
+    }
     function performStuffingLogout() {
       try {
         sessionStorage.removeItem('mjm_auth_session_active_v1');
@@ -2596,13 +2612,7 @@
       m.classList.add('hidden');
       m.classList.remove('flex');
     }
-    document.getElementById('btnLogoutStuffing')?.addEventListener('click', () => {
-      const m = document.getElementById('logoutConfirmModal');
-      if (!m) return;
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      if (window.lucide) window.lucide.createIcons();
-    });
+    document.getElementById('btnLogoutStuffing')?.addEventListener('click', performStuffingLogout);
     document.getElementById('btnConfirmLogoutStuffing')?.addEventListener('click', performStuffingLogout);
 
     function stepDocumentTab(delta) {
