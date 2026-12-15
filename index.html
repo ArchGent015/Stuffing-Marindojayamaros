@@ -162,6 +162,7 @@
   </script>
     <script src="mjm-firebase-config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex antialiased overflow-x-hidden">
@@ -3068,10 +3069,39 @@
                 fdb.collection('marindo_stuffing').doc('data_utama').set({
                     payload: payload || null,
                     updatedAt: new Date().toISOString()
-                }, { merge: true }).catch(() => {});
+                }, { merge: true }).catch((err) => { console.warn('Stuffing Firestore sync gagal:', err?.code || err?.message || err); });
             } catch (e) {}
         };
     
+
+        (function attachStuffingAuthListener() {
+            try {
+                const cfg = window.getMjmFirebaseConfig?.();
+                if (!cfg || typeof firebase === 'undefined' || typeof firebase.auth !== 'function') return;
+                if (!firebase.apps.length) firebase.initializeApp(cfg);
+                firebase.auth().onAuthStateChanged((user) => {
+                    if (user) {
+                        try {
+                            sessionStorage.setItem('mjm_auth_session_active_v1', '1');
+                            const lbl = user.displayName || user.email || '';
+                            if (lbl) sessionStorage.setItem('mjm_auth_user_label', lbl);
+                        } catch (e) {}
+                    }
+                });
+            } catch (e) {}
+        })();
+
+
+        (function guardStuffingRole() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const u = params.get('mjm_user') || sessionStorage.getItem('mjm_auth_user_label') || '';
+                if (u && typeof window.isMjmSystemAllowedForUser === 'function' && !window.isMjmSystemAllowedForUser(u, 'stuffing')) {
+                    window.location.replace('https://portal.marindojayamaros.com/?target=absensi');
+                }
+            } catch (e) {}
+        })();
+
 </script>
 
   <!-- Modal Konfirmasi Keluar -->
