@@ -160,6 +160,9 @@
       } catch (e) {}
     })();
   </script>
+    <script src="mjm-firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex antialiased overflow-x-hidden">
 
@@ -3029,6 +3032,46 @@
       }
       return out;
     }
+
+        let stfFirestoreDb = null;
+        function getStfFirestore() {
+            if (stfFirestoreDb) return stfFirestoreDb;
+            try {
+                const cfg = window.getMjmFirebaseConfig?.();
+                if (!cfg || typeof firebase === 'undefined') return null;
+                if (!firebase.apps.length) firebase.initializeApp(cfg);
+                stfFirestoreDb = firebase.firestore();
+                return stfFirestoreDb;
+            } catch (e) { return null; }
+        }
+        
+        (function installStuffingCloudHook() {
+            try {
+                const origSet = localStorage.setItem.bind(localStorage);
+                let timer = null;
+                localStorage.setItem = function(k, v) {
+                    origSet(k, v);
+                    if (typeof k === 'string' && /stuffing|mjm_stf|shipment|container/i.test(k)) {
+                        clearTimeout(timer);
+                        timer = setTimeout(() => {
+                            window.syncStuffingToFirestore?.({ key: k, raw: v });
+                        }, 300);
+                    }
+                };
+            } catch (e) {}
+        })();
+    
+        window.syncStuffingToFirestore = function(payload) {
+            const fdb = getStfFirestore();
+            if (!fdb) return;
+            try {
+                fdb.collection('marindo_stuffing').doc('data_utama').set({
+                    payload: payload || null,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true }).catch(() => {});
+            } catch (e) {}
+        };
+    
 </script>
 
   <!-- Modal Konfirmasi Keluar -->
