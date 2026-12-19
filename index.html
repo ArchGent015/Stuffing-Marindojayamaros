@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Integrasi Dokumen Stuffing — PT Marindo Jaya Maros</title>
+  <title>PT Marindo Jaya Maros — Stuffing &amp; Shipment Suite</title>
     <!-- Favicon Logo Resmi PT Marindo Jaya Maros -->
     <link id="dynamic-favicon" rel="icon" type="image/png" href="https://marindojayamaros.com/LOGO%20MARINDO.png">
     <link id="dynamic-shortcut-favicon" rel="shortcut icon" type="image/png" href="https://marindojayamaros.com/LOGO%20MARINDO.png">
@@ -127,51 +127,144 @@
         break-after: auto;
       }
     }
+    /* Containment agar konten tidak terpotong saat sidebar terbuka */
+    @media screen {
+      body > div.flex-1 {
+        min-width: 0 !important;
+        max-width: 100%;
+        overflow-x: clip;
+      }
+      main.print-only-container,
+      #view-dashboard,
+      #view-recap,
+      #view-editor,
+      #view-docs {
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box;
+      }
+      .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+    @media screen and (max-width: 640px) {
+      #view-editor input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+      #view-editor select,
+      #view-editor textarea,
+      #recapSearch {
+        font-size: 16px;
+      }
+      .a4-sheet {
+        padding: 14px 12px !important;
+      }
+    }
+    @keyframes stfShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .stf-shake { animation: stfShake 0.35s ease-in-out; }
+    .stf-login-grid {
+      background-color: #08182e;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
   </style>
   <script>
-      (function consumePortalHandoff() {
-        try {
-          const params = new URLSearchParams(window.location.search);
-          const hashAuth = (window.location.hash || '').includes('mjm_auth=1');
-          if (params.get('mjm_handoff') === '1' || hashAuth) {
-            const exp = Number(params.get('mjm_exp') || 0);
-            if (!exp || Date.now() <= exp + 300000) {
-              sessionStorage.setItem('mjm_auth_session_active_v1', '1');
-              const u = (params.get('mjm_user') || '').trim();
-              if (u) sessionStorage.setItem('mjm_auth_user_label', u);
-              const d = location.hostname.endsWith('marindojayamaros.com') ? '; Domain=.marindojayamaros.com' : '';
-              const sec = location.protocol === 'https:' ? '; Secure' : '';
-              document.cookie = `mjm_portal_auth=1; Path=/${d}; Max-Age=28800; SameSite=Lax${sec}`;
-            }
-            params.delete('mjm_handoff');
-            params.delete('mjm_exp');
-            params.delete('mjm_user');
-            const qs = params.toString();
-            window.history.replaceState({}, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
-          }
-        } catch (e) {}
-      })();
-
-    (function enforceLoginSession() {
-      try {
-        var hasCookie = /(?:^|;\s*)mjm_portal_auth=1(?:;|$)/.test(document.cookie || ''); if (sessionStorage.getItem('mjm_auth_session_active_v1') !== '1' && !hasCookie) {
-          window.location.replace('https://portal.marindojayamaros.com/?target=stuffing');
-        }
-      } catch (e) {}
-    })();
+    window.STUFFING_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyByJ5WAHdRZoBGS6bdULBDTZog8ZfW41bU",
+      authDomain: "stuffing-2fb9d.firebaseapp.com",
+      projectId: "stuffing-2fb9d",
+      storageBucket: "stuffing-2fb9d.firebasestorage.app",
+      messagingSenderId: "1001679861454",
+      appId: "1:1001679861454:web:1fdbfb2b0b5a7fee46029f",
+      measurementId: "G-SKBYLZ9NVK"
+    };
   </script>
-    <script src="mjm-firebase-config.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex antialiased overflow-x-hidden">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex antialiased overflow-x-clip">
+
+  <!-- Standalone Login Screen (Firebase Auth + Local Fallback) -->
+  <div id="stf-login-screen" class="no-print fixed inset-0 z-[100] stf-login-grid flex items-center justify-center p-4 overflow-y-auto">
+    <div id="stf-login-card" class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-sky-200/40 overflow-hidden">
+      <div class="bg-gradient-to-br from-sky-800 via-sky-900 to-slate-950 px-6 pt-6 pb-5 text-center text-white">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-white p-2 shadow-lg flex items-center justify-center mb-3">
+          <img src="https://marindojayamaros.com/LOGO%20MARINDO.png" alt="Logo PT Marindo Jaya Maros" class="w-full h-full object-contain" onerror="this.style.display='none';">
+        </div>
+        <h1 class="text-base sm:text-lg font-extrabold tracking-wide">MARINDO JAYA MAROS</h1>
+        <p class="text-xs text-sky-200 font-medium mt-0.5">Stuffing &amp; Shipment Suite</p>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold">
+          <button type="button" id="stf-tab-login" onclick="setStfAuthMode('login')" class="py-2 rounded-lg bg-sky-700 text-white shadow-2xs transition cursor-pointer">Masuk</button>
+          <button type="button" id="stf-tab-signup" onclick="setStfAuthMode('signup')" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Daftar Akun</button>
+        </div>
+
+        <form id="stf-auth-form" onsubmit="handleStfAuthSubmit(event)" class="space-y-3">
+          <div id="stf-field-fullname" class="hidden space-y-1">
+            <label for="stf-auth-fullname" class="block text-xs font-semibold text-slate-700">Nama Lengkap</label>
+            <div class="relative">
+              <i data-lucide="user-circle" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="stf-auth-fullname" type="text" autocomplete="name" placeholder="Nama lengkap petugas" class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-600 focus:bg-white transition">
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="stf-auth-username" class="block text-xs font-semibold text-slate-700">Username / Email</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="stf-auth-username" type="text" required autocomplete="username" placeholder="Masukkan username atau email" class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-600 focus:bg-white transition">
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="stf-auth-password" class="block text-xs font-semibold text-slate-700">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="stf-auth-password" type="password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full pl-9 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-600 focus:bg-white transition">
+              <button type="button" onclick="toggleStfPw('stf-auth-password', this)" aria-label="Tampilkan password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="stf-field-seccode" class="hidden space-y-1">
+            <label for="stf-auth-seccode" class="block text-xs font-semibold text-slate-700">Kode Keamanan Admin</label>
+            <div class="relative">
+              <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="stf-auth-seccode" type="password" autocomplete="off" placeholder="Masukkan kode keamanan admin" class="w-full pl-9 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-600 focus:bg-white transition">
+              <button type="button" onclick="toggleStfPw('stf-auth-seccode', this)" aria-label="Tampilkan kode" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <p id="stf-auth-error" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+          <button type="submit" id="stf-auth-submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-700 to-cyan-700 hover:from-sky-600 hover:to-cyan-600 text-white text-sm font-bold shadow-md transition cursor-pointer flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span id="stf-auth-submit-label">Masuk ke Stuffing &amp; Shipment Suite</span>
+          </button>
+        </form>
+
+        <p class="text-[11px] text-center text-slate-400 pt-1 border-t border-slate-100">
+          PT Marindo Jaya Maros • Stuffing &amp; Shipment Suite
+        </p>
+      </div>
+    </div>
+  </div>
 
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="no-print fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden"></div>
 
   <!-- Left Dark Navy Sidebar (Referensi EMKL System) -->
-  <aside id="appSidebar" class="no-print fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-sky-700 via-sky-800 to-cyan-900 text-white flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-all duration-200 ease-out shadow-lg">
+  <aside id="appSidebar" class="no-print fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-sky-700 via-sky-800 to-cyan-900 text-white flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:self-start lg:h-screen lg:overflow-y-auto transition-all duration-200 ease-out shadow-lg">
     <!-- Brand -->
     <div class="px-4 py-4 flex items-center justify-between border-b border-white/10">
       <div class="flex items-center gap-2.5">
@@ -183,8 +276,8 @@
           </svg>
         </div>
         <div class="leading-tight">
-          <p class="text-xs font-bold tracking-wide text-white">MARINDO JAYA</p>
-          <p class="text-[10px] text-sky-300 font-medium">Stuffing System</p>
+          <p class="text-xs font-bold tracking-wide text-white">MARINDO JAYA MAROS</p>
+          <p class="text-[10px] text-sky-300 font-medium">Stuffing &amp; Shipment Suite</p>
         </div>
       </div>
       <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/15 transition cursor-pointer" title="Tutup Menu" aria-label="Tutup Menu">
@@ -253,24 +346,6 @@
         </div>
       </div>
 
-      <!-- Group: Portal & Integrasi -->
-      <div class="space-y-1">
-        <p data-stf-i18n="nav_portal" class="px-3 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Portal Terintegrasi</p>
-        <button type="button" onclick="navigateStuffingPortal('https://invoice.marindojayamaros.com/')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer">
-          <span class="flex items-center gap-2.5 truncate">
-            <i data-lucide="landmark" class="w-4 h-4 shrink-0 text-sky-300"></i>
-            <span data-stf-i18n="nav_invoice" class="truncate">Sistem Invoice &amp; Billing</span>
-          </span>
-          <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60"></i>
-        </button>
-        <button type="button" onclick="(function(){try{sessionStorage.removeItem('mjm_auth_session_active_v1');sessionStorage.removeItem('mjm_auth_user_label');localStorage.removeItem('mjm_auth_session_active_v1');}catch(e){}var s=location.protocol==='https:'?'; Secure':'';document.cookie='mjm_portal_auth=; Path=/; Max-Age=0; SameSite=Lax'+s;if(location.hostname.endsWith('marindojayamaros.com')){document.cookie='mjm_portal_auth=; Path=/; Domain=.marindojayamaros.com; Max-Age=0; SameSite=Lax'+s;}})(); window.location.href='https://marindojayamaros.com/index.html'" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer">
-          <span class="flex items-center gap-2.5 truncate">
-            <i data-lucide="home" class="w-4 h-4 shrink-0 text-emerald-300"></i>
-            <span data-stf-i18n="nav_home" class="truncate">Beranda Perusahaan</span>
-          </span>
-          <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60"></i>
-        </button>
-      </div>
     </nav>
 
     <!-- Sidebar Footer -->
@@ -279,6 +354,7 @@
         <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
         <span data-stf-i18n="btn_logout">Keluar dari Sistem</span>
       </button>
+      <div id="stf-cloud-sync-pill" class="flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.08] border border-white/10 text-[10px] font-semibold text-blue-100/80"><span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span><span>Mode Lokal</span></div>
       <p class="text-[10px] text-center text-blue-200/40">Marindo Stuffing v2.0 • 2026</p>
     </div>
   </aside>
@@ -286,46 +362,35 @@
   <!-- Right Main Wrapper -->
   <div class="flex-1 flex flex-col min-w-0">
     <!-- Slim White Top Utility Header -->
-    <header class="no-print min-h-14 h-auto py-2 sm:py-0 bg-white border-b border-slate-200/90 sticky top-0 z-20 px-3 sm:px-6 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-      <!-- Left: Mobile Toggle & Active Shipment Switcher -->
-      <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
-        <button id="btnToggleSidebar" type="button" onclick="toggleSidebarVisibility()" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-sky-700 transition cursor-pointer shrink-0" title="Tampilkan / Sembunyikan Navigasi" aria-label="Tampilkan atau Sembunyikan Navigasi">
+    <header class="no-print min-h-14 py-2 bg-white/95 backdrop-blur-xs border-b border-slate-200/90 sticky top-0 z-20 px-2.5 sm:px-5 flex flex-wrap md:flex-nowrap items-center justify-between gap-2">
+      <!-- Left: Sidebar Toggle & Active Shipment Switcher -->
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 md:flex-initial">
+        <button id="btnToggleSidebar" type="button" onclick="toggleSidebarVisibility()" class="w-9 h-9 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-sky-700 transition cursor-pointer shrink-0" title="Tampilkan / Sembunyikan Navigasi" aria-label="Tampilkan atau Sembunyikan Navigasi">
           <i data-lucide="panel-left" class="w-4 h-4"></i>
         </button>
-        <div class="inline-flex items-center h-9 bg-slate-100/90 border border-slate-200/90 rounded-xl p-1 gap-1 min-w-0 flex-1 sm:flex-initial">
-          <select id="shipmentSelector" class="bg-transparent text-xs text-slate-700 font-semibold px-1.5 sm:px-2 h-full focus:outline-none min-w-0 flex-1 sm:flex-initial max-w-[140px] sm:max-w-[230px] truncate"></select>
-          <button id="btnNewShipment" type="button" class="inline-flex items-center gap-1 h-7 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-2 sm:px-2.5 rounded-lg transition cursor-pointer whitespace-nowrap shadow-2xs shrink-0" title="Buat Kontainer Baru">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <div class="inline-flex items-center h-9 bg-slate-100/90 border border-slate-200/90 rounded-xl p-1 gap-1 min-w-0 flex-1 md:flex-initial">
+          <select id="shipmentSelector" class="bg-transparent text-xs text-slate-700 font-semibold px-1.5 sm:px-2 h-full focus:outline-none min-w-0 flex-1 md:flex-initial max-w-full md:max-w-[190px] xl:max-w-[240px] truncate cursor-pointer"></select>
+          <button id="btnNewShipment" type="button" class="inline-flex items-center justify-center gap-1 h-7 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-2 sm:px-2.5 rounded-lg transition cursor-pointer whitespace-nowrap shadow-2xs shrink-0" title="Buat Kontainer Baru">
+            <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i>
             <span data-stf-i18n="btn_new" class="hidden sm:inline">Baru</span>
           </button>
         </div>
       </div>
 
-      <!-- Right: Language, Sync & Print Actions -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Language Switcher ID / EN -->
-        <div role="group" aria-label="Pilih Bahasa" class="inline-flex items-center h-9 gap-0.5 p-1 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold shrink-0">
+      <!-- Right: Language & Primary Actions -->
+      <div class="flex items-center justify-end gap-1.5 sm:gap-2 w-full md:w-auto shrink-0">
+        <div role="group" aria-label="Pilih Bahasa" class="inline-flex items-center h-9 gap-0.5 p-1 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold shrink-0 mr-auto md:mr-0">
           <button type="button" data-stf-lang="id" onclick="setStuffingLanguage('id')" class="stf-lang-btn px-2 sm:px-2.5 h-7 rounded-lg bg-sky-700 text-white shadow-2xs transition cursor-pointer">ID</button>
           <button type="button" data-stf-lang="en" onclick="setStuffingLanguage('en')" class="stf-lang-btn px-2 sm:px-2.5 h-7 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">EN</button>
         </div>
-        <div class="hidden sm:inline-flex items-center h-9 bg-slate-100/80 border border-slate-200 rounded-xl p-1 gap-1">
-          <button id="btnPullFromInvoice" type="button" class="inline-flex items-center gap-1 h-7 bg-white hover:bg-sky-50 text-sky-800 text-xs font-semibold px-2.5 rounded-lg transition cursor-pointer whitespace-nowrap" title="Ambil data aktif dari Invoice.html">
-            <i data-lucide="arrow-down-left" class="w-3.5 h-3.5 text-sky-600"></i>
-            <span data-stf-i18n="btn_pull_inv">Tarik Invoice</span>
-          </button>
-          <button id="btnPushToInvoice" type="button" class="inline-flex items-center gap-1 h-7 bg-white hover:bg-emerald-50 text-emerald-800 text-xs font-semibold px-2.5 rounded-lg transition cursor-pointer whitespace-nowrap" title="Kirim data ini ke draft Invoice.html">
-            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <span data-stf-i18n="btn_push_inv">Kirim Invoice</span>
-          </button>
-        </div>
 
-        <button id="btnPrintAll" type="button" class="inline-flex items-center gap-1.5 h-9 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-2.5 sm:px-3.5 rounded-xl transition cursor-pointer whitespace-nowrap shadow-xs" title="Cetak Semua 6 Dokumen (F4: 215mm x 330mm)">
-          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-          <span data-stf-i18n="btn_print_all" class="hidden sm:inline">Cetak Semua (6 File)</span>
-          <span data-stf-i18n="btn_print_short" class="sm:hidden">Cetak</span>
+        <button id="btnPrintAll" type="button" class="inline-flex items-center justify-center gap-1.5 h-9 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 sm:px-3.5 rounded-xl transition cursor-pointer whitespace-nowrap shadow-xs shrink-0" title="Cetak Semua 6 Dokumen (F4: 215mm x 330mm)">
+          <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
+          <span data-stf-i18n="btn_print_all" class="hidden xl:inline">Cetak Semua (6 File)</span>
+          <span data-stf-i18n="btn_print_short" class="xl:hidden">Cetak</span>
         </button>
-        <button id="btnSaveToRecapTop" type="button" onclick="saveCurrentShipmentToRecap(false)" class="inline-flex items-center gap-1.5 h-9 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 sm:px-3.5 rounded-xl transition cursor-pointer whitespace-nowrap shadow-xs" title="Simpan &amp; Rekap Data Kontainer">
-          <i data-lucide="save" class="w-3.5 h-3.5"></i>
+        <button id="btnSaveToRecapTop" type="button" onclick="saveCurrentShipmentToRecap(false)" class="inline-flex items-center justify-center gap-1.5 h-9 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 sm:px-3.5 rounded-xl transition cursor-pointer whitespace-nowrap shadow-xs shrink-0" title="Simpan &amp; Rekap Data Kontainer">
+          <i data-lucide="save" class="w-3.5 h-3.5 shrink-0"></i>
           <span data-stf-i18n="btn_save_recap">Simpan</span>
         </button>
       </div>
@@ -338,7 +403,7 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 print-only-container">
+  <main class="flex-1 max-w-7xl w-full min-w-0 mx-auto px-3 sm:px-6 py-4 sm:py-6 print-only-container">
 
     <!-- VIEW 1: DASHBOARD & SINKRONISASI -->
     <section id="view-dashboard" class="space-y-6 no-print ui-fade-in">
@@ -346,7 +411,7 @@
       <div id="auditBanner" class="rounded-xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
 
       <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs hover:border-sky-200 transition">
           <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             <span data-stf-i18n="kpi_qty">Total Kemasan (TIR 1–10)</span>
@@ -788,23 +853,27 @@
 
     <!-- VIEW 3: DOCUMENT PREVIEW CONTAINER (DOC 1 - 6) -->
     <section id="view-docs" class="hidden space-y-4">
-      <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-sm">
-        <div class="flex items-center gap-2">
-          <span data-stf-i18n="badge_synced" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Tersinkronisasi</span>
-          <span id="activeDocLabel" class="text-sm font-semibold text-slate-800">Pratinjau Dokumen</span>
+      <div class="no-print flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-white rounded-xl border border-slate-200 px-3 sm:px-4 py-3 shadow-xs min-w-0">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span data-stf-i18n="badge_synced" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 shrink-0">Tersinkronisasi</span>
+          <span id="activeDocLabel" class="text-sm font-semibold text-slate-800 truncate">Pratinjau Dokumen</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5 gap-0.5">
-            <button type="button" onclick="stepDocumentTab(-1)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white transition cursor-pointer" title="Dokumen Sebelumnya">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <label id="wrapTogglePlComposition" class="hidden inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900 cursor-pointer select-none hover:bg-sky-100/80 transition whitespace-nowrap" title="Tampilkan atau sembunyikan tabel Komposisi Kontainer pada Packing List">
+            <input type="checkbox" id="togglePlComposition" checked onchange="togglePackingListComposition(this.checked)" class="w-3.5 h-3.5 rounded text-sky-700 border-sky-300 focus:ring-sky-600 cursor-pointer">
+            <span id="lblTogglePlComposition">Komposisi Kontainer</span>
+          </label>
+          <div class="inline-flex items-center h-9 bg-slate-100 border border-slate-200 rounded-lg p-0.5 gap-0.5 shrink-0">
+            <button type="button" onclick="stepDocumentTab(-1)" class="inline-flex items-center gap-1 h-full px-2.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-white transition cursor-pointer" title="Dokumen Sebelumnya">
               <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Prev
             </button>
-            <button type="button" onclick="stepDocumentTab(1)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white transition cursor-pointer" title="Dokumen Berikutnya">
+            <button type="button" onclick="stepDocumentTab(1)" class="inline-flex items-center gap-1 h-full px-2.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-white transition cursor-pointer" title="Dokumen Berikutnya">
               Next <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
             </button>
           </div>
-          <button type="button" onclick="switchTab('editor')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer" data-stf-i18n="btn_edit_data">Edit Data</button>
-          <button id="btnPrintCurrent" type="button" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
-            <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span data-stf-i18n="btn_print_pdf">Cetak / Simpan PDF</span>
+          <button type="button" onclick="switchTab('editor')" class="inline-flex items-center justify-center h-9 px-3 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap" data-stf-i18n="btn_edit_data">Edit Data</button>
+          <button id="btnPrintCurrent" type="button" class="inline-flex items-center justify-center gap-1.5 h-9 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 rounded-lg transition cursor-pointer whitespace-nowrap">
+            <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i> <span data-stf-i18n="btn_print_pdf">Cetak / Simpan PDF</span>
           </button>
         </div>
       </div>
@@ -916,6 +985,7 @@
       } catch (e) {
         console.warn('Gagal menyimpan ke localStorage:', e);
       }
+      if (typeof window.scheduleStuffingCloudSync === 'function') window.scheduleStuffingCloudSync();
     }
 
     function getActive() {
@@ -1457,6 +1527,7 @@
           </table>
           </div>
 
+          ${s.showContainerComposition !== false ? `
           <div class="flex flex-col sm:flex-row justify-between items-start gap-6 mt-4">
             <div class="w-64">
               <div class="rounded-lg border border-slate-300 overflow-hidden ">
@@ -1484,7 +1555,10 @@
             <div class="sm:ml-auto pr-4">
               ${renderSignatureBlock(`Maros, ${s.packingListDate}`, s.companyName, s.directorSignature, s.directorName, 'DIREKTUR')}
             </div>
-          </div>
+          </div>` : `
+          <div class="flex justify-end mt-6 pr-4">
+            ${renderSignatureBlock(`Maros, ${s.packingListDate}`, s.companyName, s.directorSignature, s.directorName, 'DIREKTUR')}
+          </div>`}
         </div>
       `;
     }
@@ -2207,6 +2281,16 @@
       const m = computeMetrics(s);
       const area = document.getElementById('docsRenderArea');
       const labelEl = document.getElementById('activeDocLabel');
+      const isEnDocTop = (typeof stuffingLang !== 'undefined' && stuffingLang === 'en');
+      const wrapComp = document.getElementById('wrapTogglePlComposition');
+      const chkComp = document.getElementById('togglePlComposition');
+      const lblComp = document.getElementById('lblTogglePlComposition');
+      if (wrapComp) {
+        const showToggle = state.activeTab === 'doc6' || state.printAllMode;
+        wrapComp.classList.toggle('hidden', !showToggle);
+      }
+      if (chkComp) chkComp.checked = s.showContainerComposition !== false;
+      if (lblComp) lblComp.textContent = isEnDocTop ? 'Container Composition' : 'Komposisi Kontainer';
 
       if (state.printAllMode) {
         area.innerHTML = translateDocumentHtmlToEn(renderDoc1(s, m) + renderDoc2(s, m) + renderDoc3(s) + renderDoc4(s) + renderDoc5(s, m) + renderDoc6(s, m));
@@ -2222,7 +2306,7 @@
         doc3: { title: isEnDoc ? '3. Stuffing Supervision Activity Photos' : '3. Foto Kegiatan Pengawasan Stuffing', html: () => renderDoc3(s) },
         doc4: { title: isEnDoc ? '4. Stuffing Declaration Letter' : '4. Surat Pernyataan Stuffing', html: () => renderDoc4(s) },
         doc5: { title: isEnDoc ? '5. Commercial Invoice' : '5. Invoice Komersial', html: () => renderDoc5(s, m) },
-        doc6: { title: isEnDoc ? '6. Packing List & Container Composition' : '6. Packing List & Komposisi Kontainer', html: () => renderDoc6(s, m) }
+        doc6: { title: s.showContainerComposition === false ? '6. Packing List' : (isEnDoc ? '6. Packing List & Container Composition' : '6. Packing List & Komposisi Kontainer'), html: () => renderDoc6(s, m) }
       };
 
       const item = map[state.activeTab];
@@ -2232,6 +2316,14 @@
         if (typeof loadCompanyLogos === 'function') loadCompanyLogos();
         appendElectronicPrintFooter();
       }
+    }
+
+    function togglePackingListComposition(checked) {
+      const s = getActive();
+      if (!s) return;
+      s.showContainerComposition = Boolean(checked);
+      saveState();
+      renderDocs();
     }
 
     function formatWitaPrintTimestamp() {
@@ -2398,104 +2490,6 @@
         showToast('Data pengiriman dihapus');
       });
 
-      document.getElementById('btnPullFromInvoice').addEventListener('click', () => {
-        try {
-          const raw = localStorage.getItem('mjm_invoice_draft_v1');
-          if (!raw) {
-            showToast('Belum ada draft aktif dari Invoice.html di browser ini');
-            return;
-          }
-          const d = JSON.parse(raw);
-          const s = getActive();
-          if (d.custName) s.consigneeName = d.custName;
-          if (d.custAddress) s.consigneeAddress = d.custAddress;
-          if (d.shipDestination) { s.destination = d.shipDestination; s.destinationCity = d.shipDestination; }
-          if (d.shipVoyage) s.voyage = d.shipVoyage;
-          if (d.shipNotes) {
-            const parts = String(d.shipNotes).split('/').map(x => x.trim());
-            if (parts[0]) s.containerNo = parts[0];
-            if (parts[1]) s.sealNo = parts[1];
-          }
-          if (d.invNumber) {
-            const code = String(d.invNumber).replace(/^INV\./i, '').replace(/-/g, '.');
-            if (code) s.refCode = code;
-          }
-          if (Array.isArray(d.items) && d.items.length > 0) {
-            const prods = [];
-            d.items.forEach((p, pi) => {
-              (p.variants || []).forEach((v, vi) => {
-                prods.push({
-                  id: `inv_${pi}_${vi}`,
-                  fishName: p.name || 'Produk Perikanan',
-                  desc: (p.name || 'PRODUK').toUpperCase(),
-                  size: v.spec || 'Standard',
-                  unitPrice: Number(v.price) || 0
-                });
-              });
-            });
-            if (prods.length > 0) s.products = prods;
-          }
-          if (Array.isArray(d.containerStowageRows) && d.containerStowageRows.length > 0) {
-            s.tirs = d.containerStowageRows.map(r => {
-              const matched = s.products.find(p => p.size === r.size) || s.products[0];
-              return [{ productId: matched.id, qty: Number(r.jumlah) || 0 }];
-            });
-          }
-          saveState();
-          renderShipmentSelector();
-          switchTab(state.activeTab);
-          showToast('Data berhasil disinkronkan dari Invoice.html');
-        } catch (err) {
-          showToast('Gagal membaca draft Invoice.html');
-        }
-      });
-
-      document.getElementById('btnPushToInvoice').addEventListener('click', () => {
-        try {
-          const s = getActive();
-          const m = computeMetrics(s);
-          const raw = localStorage.getItem('mjm_invoice_draft_v1');
-          const draft = raw ? JSON.parse(raw) : {};
-          draft.invNumber = `INV.${String(s.refCode || '191.111226').replace(/\./g, '-')}`;
-          draft.custName = s.consigneeName;
-          draft.custAddress = s.consigneeAddress;
-          draft.shipDestination = s.destinationCity || s.destination;
-          draft.shipVoyage = s.voyage;
-          draft.shipNotes = `${s.containerNo} / ${s.sealNo}`;
-          draft.items = m.sizeBreakdown.map((b, idx) => ({
-            id: idx + 1,
-            name: b.desc,
-            variants: [{
-              id: (idx + 1) * 100,
-              spec: b.size,
-              qty: b.qty,
-              unit: 'Box',
-              mcNet: Number(s.netPerMc) || 10,
-              grossWeight: b.grossWeight,
-              price: b.unitPrice
-            }]
-          }));
-          draft.containerStowageRows = [];
-          m.normTirs.forEach((items, tIdx) => {
-            items.forEach((it, sIdx) => {
-              const p = m.products.find(x => x.id === it.productId) || m.products[0];
-              draft.containerStowageRows.push({
-                id: tIdx * 100 + sIdx + 1,
-                tier: `Tier ${tIdx + 1}`,
-                productName: p.desc,
-                size: p.size,
-                jumlah: it.qty,
-                unit: 'Box'
-              });
-            });
-          });
-          localStorage.setItem('mjm_invoice_draft_v1', JSON.stringify(draft));
-          showToast('Data berhasil dikirim ke draft Invoice.html');
-        } catch (err) {
-          showToast('Gagal mengirim ke draft Invoice.html');
-        }
-      });
-
       document.getElementById('btnExportJson').addEventListener('click', () => {
         const s = getActive();
         const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
@@ -2579,36 +2573,21 @@
       switchTab('dashboard');
     };
   
-    function navigateStuffingPortal(targetUrl) {
-      try {
-        const lbl = sessionStorage.getItem('mjm_auth_user_label') || '';
-        const sec = location.protocol === 'https:' ? '; Secure' : '';
-        document.cookie = `mjm_portal_auth=1; Path=/; Max-Age=28800; SameSite=Lax${sec}`;
-        if (location.hostname.endsWith('marindojayamaros.com')) {
-          document.cookie = `mjm_portal_auth=1; Path=/; Domain=.marindojayamaros.com; Max-Age=28800; SameSite=Lax${sec}`;
-        }
-        if (/^https:\/\/invoice\.marindojayamaros\.com/i.test(targetUrl)) {
-          const sep = targetUrl.includes('?') ? '&' : '?';
-          const exp = Date.now() + 300000;
-          targetUrl = `${targetUrl}${sep}mjm_handoff=1&mjm_exp=${exp}&mjm_user=${encodeURIComponent(lbl)}#mjm_auth=1`;
-        }
-      } catch (e) {}
-      window.location.href = targetUrl;
-    }
     function performStuffingLogout() {
       try {
-        sessionStorage.removeItem('mjm_auth_session_active_v1');
-        sessionStorage.removeItem('mjm_auth_user_label');
-        localStorage.removeItem('mjm_auth_session_active_v1');
+        sessionStorage.removeItem('mjm_auth_session_stuffing_v1');
+        sessionStorage.removeItem('mjm_auth_user_stuffing_v1');
+        localStorage.removeItem('mjm_auth_session_stuffing_v1');
       } catch (e) {}
       try {
-        const sec = location.protocol === 'https:' ? '; Secure' : '';
-        document.cookie = `mjm_portal_auth=; Path=/; Max-Age=0; SameSite=Lax${sec}`;
-        if (location.hostname.endsWith('marindojayamaros.com')) {
-          document.cookie = `mjm_portal_auth=; Path=/; Domain=.marindojayamaros.com; Max-Age=0; SameSite=Lax${sec}`;
+        if (window._stfAuth && window._stfAuth.currentUser) {
+          window._stfAuth.signOut().catch(() => {});
         }
       } catch (e) {}
-      window.location.href = 'https://portal.marindojayamaros.com/?action=logout&target=stuffing';
+      closeLogoutModal();
+      const loginEl = document.getElementById('stf-login-screen');
+      if (loginEl) loginEl.classList.remove('hidden');
+      if (typeof updateStfSyncPill === 'function') updateStfSyncPill('local');
     }
     function closeLogoutModal() {
       const m = document.getElementById('logoutConfirmModal');
@@ -2716,8 +2695,6 @@
         nav_home: 'Beranda Perusahaan',
         btn_logout: 'Keluar dari Sistem',
         btn_new: 'Baru',
-        btn_pull_inv: 'Tarik Invoice',
-        btn_push_inv: 'Kirim Invoice',
         btn_print_all: 'Cetak Semua (6 File)',
         btn_print_short: 'Cetak',
         recap_sub: 'Pantau realisasi volume, nilai invoice, status pengiriman, dan kelengkapan 6 dokumen tiap kontainer.',
@@ -2793,8 +2770,6 @@
         nav_home: 'Company Home',
         btn_logout: 'Sign Out',
         btn_new: 'New',
-        btn_pull_inv: 'Pull Invoice',
-        btn_push_inv: 'Push Invoice',
         btn_print_all: 'Print All (6 Files)',
         btn_print_short: 'Print',
         recap_sub: 'Monitor volume realization, invoice value, shipment status, and completeness of 6 documents per container.',
@@ -3034,74 +3009,240 @@
       return out;
     }
 
-        let stfFirestoreDb = null;
-        function getStfFirestore() {
-            if (stfFirestoreDb) return stfFirestoreDb;
-            try {
-                const cfg = window.getMjmFirebaseConfig?.();
-                if (!cfg || typeof firebase === 'undefined') return null;
-                if (!firebase.apps.length) firebase.initializeApp(cfg);
-                stfFirestoreDb = firebase.firestore();
-                return stfFirestoreDb;
-            } catch (e) { return null; }
+  /* ===================================================================== */
+  /* FIREBASE AUTH & FIRESTORE CLOUD SYNC (stuffing-2fb9d)                 */
+  /* ===================================================================== */
+  (function() {
+    const STF_ADMIN_REG_CODE = 'Marindo888_';
+    const STF_LOCAL_FALLBACK = { user: 'ArchGent', pass: 'Olahraga98', name: 'ArchGent' };
+    const STF_EMAIL_DOMAIN = 'stuffing.marindojayamaros.com';
+    const STF_COLLECTION_PATH = 'artifacts/marindo-stuffing-app/public/data/shipments';
+
+    let stfAuthMode = 'login';
+    let stfSyncTimer = null;
+    let stfIsPulling = false;
+    let stfUnsubscribe = null;
+
+    window._stfApp = null;
+    window._stfAuth = null;
+    window._stfDb = null;
+
+    function initStfFirebase() {
+      try {
+        const cfg = window.STUFFING_FIREBASE_CONFIG;
+        if (!cfg || typeof firebase === 'undefined') return false;
+        if (!firebase.apps.length) window._stfApp = firebase.initializeApp(cfg);
+        else window._stfApp = firebase.app();
+        window._stfAuth = firebase.auth();
+        window._stfDb = firebase.firestore();
+        return true;
+      } catch (err) {
+        console.warn('Init Firebase Stuffing gagal:', err);
+        return false;
+      }
+    }
+
+    function usernameToEmail(raw) {
+      const s = String(raw || '').trim();
+      if (s.includes('@')) return s.toLowerCase();
+      const slug = s.toLowerCase().replace(/[^a-z0-9._-]/g, '') || 'user';
+      return `${slug}@${STF_EMAIL_DOMAIN}`;
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'MJ').trim().split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return String(parts[0] || 'MJ').slice(0, 2).toUpperCase();
+    }
+
+    function applyStfUserUI(displayName) {
+      const nm = String(displayName || 'Admin Stuffing').trim();
+      const nameEl = document.getElementById('sidebarUserName');
+      const avEl = document.getElementById('sidebarUserAvatar');
+      if (nameEl) nameEl.textContent = nm;
+      if (avEl) avEl.textContent = getInitials(nm);
+    }
+
+    window.updateStfSyncPill = function(mode) {
+      const el = document.getElementById('stf-cloud-sync-pill');
+      if (!el) return;
+      if (mode === 'cloud') {
+        el.className = 'flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-[10px] font-semibold text-emerald-100';
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span><span>Cloud Sync Aktif</span>';
+      } else if (mode === 'syncing') {
+        el.className = 'flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/25 border border-sky-300/40 text-[10px] font-semibold text-sky-100';
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-300 animate-ping"></span><span>Menyimpan Cloud...</span>';
+      } else {
+        el.className = 'flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.08] border border-white/10 text-[10px] font-semibold text-blue-100/80';
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span><span>Mode Lokal</span>';
+      }
+    };
+
+    function showStfError(msg) {
+      const errEl = document.getElementById('stf-auth-error');
+      const card = document.getElementById('stf-login-card');
+      if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+      if (card) { card.classList.remove('stf-shake'); void card.offsetWidth; card.classList.add('stf-shake'); }
+    }
+
+    function clearStfError() {
+      const errEl = document.getElementById('stf-auth-error');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+    }
+
+    window.setStfAuthMode = function(mode) {
+      stfAuthMode = mode === 'signup' ? 'signup' : 'login';
+      clearStfError();
+      const tabL = document.getElementById('stf-tab-login');
+      const tabS = document.getElementById('stf-tab-signup');
+      const fName = document.getElementById('stf-field-fullname');
+      const fCode = document.getElementById('stf-field-seccode');
+      const lbl = document.getElementById('stf-auth-submit-label');
+      if (stfAuthMode === 'signup') {
+        tabS.className = 'py-2 rounded-lg bg-sky-700 text-white shadow-2xs transition cursor-pointer';
+        tabL.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        fName.classList.remove('hidden'); fCode.classList.remove('hidden');
+        lbl.textContent = 'Buat Akun & Masuk';
+      } else {
+        tabL.className = 'py-2 rounded-lg bg-sky-700 text-white shadow-2xs transition cursor-pointer';
+        tabS.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        fName.classList.add('hidden'); fCode.classList.add('hidden');
+        lbl.textContent = 'Masuk ke Stuffing & Shipment Suite';
+      }
+    };
+
+    window.toggleStfPw = function(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btn) {
+        btn.innerHTML = show ? '<i data-lucide="eye-off" class="w-4 h-4"></i>' : '<i data-lucide="eye" class="w-4 h-4"></i>';
+        if (window.lucide) lucide.createIcons();
+      }
+    };
+
+    function enterApp(displayName, isCloud) {
+      try {
+        sessionStorage.setItem('mjm_auth_session_stuffing_v1', '1');
+        sessionStorage.setItem('mjm_auth_user_stuffing_v1', displayName);
+      } catch (e) {}
+      applyStfUserUI(displayName);
+      const loginEl = document.getElementById('stf-login-screen');
+      if (loginEl) loginEl.classList.add('hidden');
+      updateStfSyncPill(isCloud ? 'cloud' : 'local');
+      if (isCloud) startStuffingCloudListener();
+    }
+
+    function startStuffingCloudListener() {
+      if (!window._stfDb || stfUnsubscribe) return;
+      try {
+        stfUnsubscribe = window._stfDb.collection(STF_COLLECTION_PATH).onSnapshot(snap => {
+          if (snap.empty) { pushAllShipmentsToCloud(); return; }
+          const cloudShipments = [];
+          snap.forEach(doc => { const d = doc.data(); if (d && d.id) cloudShipments.push(d); });
+          if (cloudShipments.length > 0 && typeof state !== 'undefined') {
+            stfIsPulling = true;
+            state.shipments = cloudShipments;
+            if (!state.shipments.some(x => x.id === state.activeId)) state.activeId = state.shipments[0].id;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ shipments: state.shipments, activeId: state.activeId })); } catch (e) {}
+            if (typeof renderShipmentSelector === 'function') renderShipmentSelector();
+            if (typeof switchTab === 'function') switchTab(state.activeTab || 'dashboard');
+            stfIsPulling = false;
+          }
+          updateStfSyncPill('cloud');
+        }, err => {
+          console.warn('Firestore snapshot stuffing gagal:', err);
+          updateStfSyncPill('local');
+        });
+      } catch (err) { console.warn('Listener Firestore stuffing gagal:', err); }
+    }
+
+    async function pushAllShipmentsToCloud() {
+      if (!window._stfDb || !window._stfAuth?.currentUser || typeof state === 'undefined') return;
+      try {
+        updateStfSyncPill('syncing');
+        const batch = window._stfDb.batch();
+        const col = window._stfDb.collection(STF_COLLECTION_PATH);
+        (state.shipments || []).forEach(sh => {
+          if (!sh || !sh.id) return;
+          const clean = JSON.parse(JSON.stringify(sh));
+          clean._updatedAt = new Date().toISOString();
+          batch.set(col.doc(String(sh.id)), clean, { merge: true });
+        });
+        await batch.commit();
+        updateStfSyncPill('cloud');
+      } catch (err) {
+        console.warn('Sync Firestore stuffing gagal:', err);
+        updateStfSyncPill('local');
+      }
+    }
+
+    window.scheduleStuffingCloudSync = function() {
+      if (stfIsPulling || !window._stfDb || !window._stfAuth?.currentUser) return;
+      if (stfSyncTimer) clearTimeout(stfSyncTimer);
+      stfSyncTimer = setTimeout(() => { pushAllShipmentsToCloud(); }, 1200);
+    };
+
+    window.handleStfAuthSubmit = async function(ev) {
+      ev.preventDefault();
+      clearStfError();
+      const rawUser = (document.getElementById('stf-auth-username')?.value || '').trim();
+      const pass = document.getElementById('stf-auth-password')?.value || '';
+      const fullName = (document.getElementById('stf-auth-fullname')?.value || '').trim();
+      const secCode = document.getElementById('stf-auth-seccode')?.value || '';
+      const btn = document.getElementById('stf-auth-submit');
+
+      if (!rawUser || !pass) { showStfError('Username dan password wajib diisi.'); return; }
+      if (btn) btn.disabled = true;
+      try {
+        if (stfAuthMode === 'signup') {
+          if (secCode !== STF_ADMIN_REG_CODE) { showStfError('Kode Keamanan Admin tidak valid.'); return; }
+          if (pass.length < 6) { showStfError('Password minimal 6 karakter.'); return; }
+          if (!window._stfAuth) { showStfError('Koneksi Firebase belum tersedia. Periksa koneksi internet.'); return; }
+          const email = usernameToEmail(rawUser);
+          const cred = await window._stfAuth.createUserWithEmailAndPassword(email, pass);
+          const displayName = fullName || rawUser;
+          await cred.user.updateProfile({ displayName });
+          if (window._stfDb) {
+            await window._stfDb.collection('users').doc(cred.user.uid).set({
+              uid: cred.user.uid, username: rawUser, email, displayName, role: 'staff',
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+          }
+          enterApp(displayName, true);
+          return;
         }
-        
-        (function installStuffingCloudHook() {
-            try {
-                const origSet = localStorage.setItem.bind(localStorage);
-                let timer = null;
-                localStorage.setItem = function(k, v) {
-                    origSet(k, v);
-                    if (typeof k === 'string' && /stuffing|mjm_stf|shipment|container/i.test(k)) {
-                        clearTimeout(timer);
-                        timer = setTimeout(() => {
-                            window.syncStuffingToFirestore?.({ key: k, raw: v });
-                        }, 300);
-                    }
-                };
-            } catch (e) {}
-        })();
-    
-        window.syncStuffingToFirestore = function(payload) {
-            const fdb = getStfFirestore();
-            if (!fdb) return;
-            try {
-                fdb.collection('marindo_stuffing').doc('data_utama').set({
-                    payload: payload || null,
-                    updatedAt: new Date().toISOString()
-                }, { merge: true }).catch((err) => { console.warn('Stuffing Firestore sync gagal:', err?.code || err?.message || err); });
-            } catch (e) {}
-        };
-    
+        if (rawUser.toLowerCase() === STF_LOCAL_FALLBACK.user.toLowerCase() && pass === STF_LOCAL_FALLBACK.pass) {
+          enterApp(STF_LOCAL_FALLBACK.name, false);
+          return;
+        }
+        if (!window._stfAuth) { showStfError('Username atau password salah (Mode Lokal).'); return; }
+        const email = usernameToEmail(rawUser);
+        const cred = await window._stfAuth.signInWithEmailAndPassword(email, pass);
+        enterApp(cred.user.displayName || rawUser, true);
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/email-already-in-use') showStfError('Username/email sudah terdaftar.');
+        else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') showStfError('Username atau password salah.');
+        else if (code === 'auth/network-request-failed') showStfError('Gagal terhubung ke server Firebase. Periksa koneksi internet.');
+        else showStfError(err?.message || 'Gagal autentikasi.');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
 
-        (function attachStuffingAuthListener() {
-            try {
-                const cfg = window.getMjmFirebaseConfig?.();
-                if (!cfg || typeof firebase === 'undefined' || typeof firebase.auth !== 'function') return;
-                if (!firebase.apps.length) firebase.initializeApp(cfg);
-                firebase.auth().onAuthStateChanged((user) => {
-                    if (user) {
-                        try {
-                            sessionStorage.setItem('mjm_auth_session_active_v1', '1');
-                            const lbl = user.displayName || user.email || '';
-                            if (lbl) sessionStorage.setItem('mjm_auth_user_label', lbl);
-                        } catch (e) {}
-                    }
-                });
-            } catch (e) {}
-        })();
-
-
-        (function guardStuffingRole() {
-            try {
-                const params = new URLSearchParams(window.location.search);
-                const u = params.get('mjm_user') || sessionStorage.getItem('mjm_auth_user_label') || '';
-                if (u && typeof window.isMjmSystemAllowedForUser === 'function' && !window.isMjmSystemAllowedForUser(u, 'stuffing')) {
-                    window.location.replace('https://portal.marindojayamaros.com/?target=absensi');
-                }
-            } catch (e) {}
-        })();
-
+    const hasFb = initStfFirebase();
+    if (hasFb && window._stfAuth) {
+      window._stfAuth.onAuthStateChanged(user => {
+        if (user) enterApp(user.displayName || user.email?.split('@')[0] || 'Petugas Stuffing', true);
+        else if (sessionStorage.getItem('mjm_auth_session_stuffing_v1') === '1') enterApp(sessionStorage.getItem('mjm_auth_user_stuffing_v1') || 'ArchGent', false);
+      });
+    } else if (sessionStorage.getItem('mjm_auth_session_stuffing_v1') === '1') {
+      enterApp(sessionStorage.getItem('mjm_auth_user_stuffing_v1') || 'ArchGent', false);
+    }
+    if (window.lucide) lucide.createIcons();
+  })();
 </script>
 
   <!-- Modal Konfirmasi Keluar -->
